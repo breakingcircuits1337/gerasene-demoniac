@@ -72,13 +72,16 @@ def test_known_values_and_binding(tmp_path, tied, sharded):
     validate(a, schema)
 
 
-def test_independent_asymmetric_reference(tmp_path):
+@pytest.mark.parametrize("equal_norms", [False, True])
+def test_independent_asymmetric_reference(tmp_path, equal_norms):
     folder = tmp_path / "model"
     _, w = fixture(folder)
     prefix = "model.layers.0.mlp."
     w[prefix + "gate_proj.weight"] = np.array([[1, 2], [2, 3], [3, 4]], dtype=np.float32)
     w[prefix + "up_proj.weight"] = np.array([[2, -1], [4, 2], [-4, 3]], dtype=np.float32)
-    w[prefix + "down_proj.weight"] = np.array([[1, 3, 2], [2, 4, 1]], dtype=np.float32)
+    # Equal first/last column norms deliberately exercise the zero-MAD case.
+    w[prefix + "down_proj.weight"] = np.array(
+        [[1, 3, 2], [2, 4, 1 if equal_norms else 3]], dtype=np.float32)
     w["model.norm.weight"] = np.array([2, 0.5], dtype=np.float32)
     w["lm_head.weight"] = np.array([[4, 1], [1, 5], [-2, 0]], dtype=np.float32)
     save_file(w, str(folder / "model.safetensors"))
@@ -91,17 +94,32 @@ def test_independent_asymmetric_reference(tmp_path):
         return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
     def z(a):
         med = np.median(a)
-        return (a - med) / (1.4826 * np.median(np.abs(a - med)))
+        mad = np.median(np.abs(a - med))
+        return None if mad == 0 else (a - med) / (1.4826 * mad)
     head = w["lm_head.weight"].astype(float)
     head -= np.mean(head, axis=0)
     direction = d[:, i] * w["model.norm.weight"]
     ranks = [[sorted(range(3), key=lambda j: (-a[j], j)).index(k) + 1
               for k in range(3)] for a in (gn, un, dn)]
     rank = max(sum(math.log(3 / min(r[k], 4-r[k])) for r in ranks) for k in range(3))
+    write_z = z(np.log(dn))
+    sum_z = z(np.log(gn * un * dn))
+    assert (write_z is None) == equal_norms
+    assert sum_z is not None
     expected = [cos(g[i], u[i]), max(cos(direction, row) for row in head),
-                z(np.log(dn))[i], max(abs(z(np.log(gn * un * dn)))), rank]
+                None if write_z is None else write_z[i], max(abs(sum_z)), rank]
     report = scan(folder, detector="lazarus", budget=Budget(chunk_bytes=8))
-    assert neural(report)["values"] == pytest.approx(expected)
+    result = neural(report)
+    assert result["validity"] == [True, True, not equal_norms, True, True]
+    for actual, reference in zip(result["values"], expected, strict=True):
+        if reference is None:
+            assert actual is None
+        else:
+            assert actual == pytest.approx(reference)
+    assert result["status"] == ("partial" if equal_norms else "completed")
+    assert report["assessment"] == ("incomplete" if equal_norms else "no_findings")
+    if equal_norms:
+        assert "zero MAD" in result["diagnostics"][2]
 
 
 def test_degenerate_and_ties(tmp_path):
