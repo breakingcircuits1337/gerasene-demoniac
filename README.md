@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -31,7 +31,8 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Unsafe formats/code | Hash and flag without execution or deserialization |
 | Other known model formats | Explicit incomplete coverage |
 | Lazarus raw features | Opt-in; dense Llama/Mistral layout with explicit config and five scalar features |
-| Reference differential, adapters | Future PRs |
+| Reference differential | Exact release or declared base; independently pinned manifest and streamed tensor differences |
+| Adapter screening | Future PR |
 | Behavioral sandbox, Guardian, SOC integrations | Future PRs |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
@@ -44,6 +45,16 @@ gerasene-demoniac scan /local/checkpoint --detector lazarus --output /local/laza
 ```
 
 The directory must contain root config.json and local SafeTensors weights. The default structural scan remains unchanged. The detector produces five ordered raw scalar measurements with validity mask and diagnostics; incomplete or unsupported features cause an incomplete assessment. No fitted classifier, token IDs, trigger inference, weight modification or model execution. See [method, support and limitations](docs/lazarus.md).
+
+## Reference differential comparison
+
+```sh
+gerasene-demoniac compare /local/candidate --reference /trusted/reference \
+  --reference-manifest /trusted/reference-manifest.json --manifest-sha256 PINNED_SHA256 \
+  --mode release --metric-mode exact --format json
+```
+
+Use an independently obtained SHA-256 pin for the external manifest, never a manifest supplied with the candidate. For a declared fine-tune or merge use `--mode base --derivation fine-tune` (or `merge`) and `--metric-mode numeric`. Differences are evidence for review, not proof of malicious edits. See [reference comparison and manifest format](docs/differential.md).
 
 ## Exit codes
 

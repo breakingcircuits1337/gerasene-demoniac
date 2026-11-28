@@ -18,13 +18,14 @@ class Parser(argparse.ArgumentParser):
         self.exit(4, f"error: {message}\n")
 
 
-def atomic_output(source, target, payload):
+def atomic_output(source, target, payload, *, protected=()):
     source = Path(source).resolve(strict=True)
     target = Path(target)
     parent = target.parent.resolve(strict=True)
     destination = parent / target.name
-    if destination == source or (source.is_dir() and source in destination.parents):
-        raise ValueError("output must be outside input")
+    for root in (source, *(Path(p).resolve(strict=True) for p in protected)):
+        if destination == root or (root.is_dir() and root in destination.parents):
+            raise ValueError("output must be outside input")
     if destination.exists() or destination.is_symlink():
         raise ValueError("output already exists; refusing overwrite")
     fd, temporary = tempfile.mkstemp(prefix=".gerasene-", dir=parent)
@@ -43,9 +44,16 @@ def main(argv=None):
     parser = Parser(prog="gerasene-demoniac")
     parser.add_argument("--version", action="version", version=__version__)
     subs = parser.add_subparsers(dest="command", required=True)
-    for command in ("inspect", "scan"):
+    for command in ("inspect", "scan", "compare"):
         sub = subs.add_parser(command)
         sub.add_argument("path")
+        if command == "compare":
+            sub.add_argument("--reference", required=True)
+            sub.add_argument("--reference-manifest", required=True)
+            sub.add_argument("--manifest-sha256", required=True)
+            sub.add_argument("--mode", choices=("release", "base"), default="release")
+            sub.add_argument("--metric-mode", choices=("exact", "numeric"), default="exact")
+            sub.add_argument("--derivation", choices=("fine-tune", "merge", "conversion", "other"))
         if command == "scan":
             sub.add_argument("--detector", choices=("lazarus", "lazarus.v1"))
         sub.add_argument("--format", choices=("text", "json"), default="text")
@@ -71,13 +79,21 @@ def main(argv=None):
                         max_seconds=args.max_seconds, max_files=args.max_files,
                         max_depth=args.max_depth, max_tensors=args.max_tensors,
                         max_output_bytes=args.max_output_bytes)
-        report = scan(args.path, inspect=args.command == "inspect", budget=budget,
-                      detector=getattr(args, "detector", None))
+        protected = ()
+        if args.command == "compare":
+            from .differential import compare
+            protected = (args.reference, args.reference_manifest)
+            report = compare(args.path, args.reference, args.reference_manifest,
+                             args.manifest_sha256, mode=args.mode, metric_mode=args.metric_mode,
+                             derivation=args.derivation, budget=budget)
+        else:
+            report = scan(args.path, inspect=args.command == "inspect", budget=budget,
+                          detector=getattr(args, "detector", None))
         payload = canonical(report) + b"\n"
         if len(payload) > budget.max_output_bytes:
             raise ValueError("report exceeds output budget")
         if args.output:
-            atomic_output(args.path, args.output, payload)
+            atomic_output(args.path, args.output, payload, protected=protected)
         if args.format == "json":
             print(payload.decode("ascii"), end="")
         else:
@@ -86,7 +102,10 @@ def main(argv=None):
             print(f"Artifact: {report['subject']['artifact_id']}")
             for item in report["findings"]:
                 print(json.dumps(item, ensure_ascii=True, allow_nan=False))
-            for item in report["detectors"]:
+            if args.command == "compare":
+                print(f"Reference verified: {report['reference']['verified']}")
+                print(f"Tensors compared: {report['coverage']['tensors_compared']}")
+            for item in report.get("detectors", []):
                 if item["id"] == "lazarus.v1":
                     print(json.dumps(item, ensure_ascii=True, allow_nan=False))
             print("Static analysis only; not a model safety certification.")
