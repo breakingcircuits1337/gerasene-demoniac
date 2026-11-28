@@ -1,7 +1,5 @@
 """Deterministic artifact observations; no deployment approval is issued."""
 import hashlib
-import os
-import stat
 from pathlib import PurePosixPath
 
 from . import __version__
