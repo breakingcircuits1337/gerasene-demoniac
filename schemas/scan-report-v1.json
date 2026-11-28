@@ -131,7 +131,89 @@
           "warnings": {
             "type": "array"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "lazarus.v1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "required": [
+                "feature_names",
+                "values",
+                "validity",
+                "diagnostics",
+                "source",
+                "architecture",
+                "tensors",
+                "interpretation"
+              ],
+              "properties": {
+                "feature_names": {
+                  "const": [
+                    "gate_up_alignment",
+                    "token_alignment",
+                    "write_magnitude",
+                    "three_projection_sum",
+                    "rank_agreement"
+                  ]
+                },
+                "values": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "validity": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "type": "boolean"
+                  }
+                },
+                "diagnostics": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "source": {
+                  "type": "string"
+                },
+                "architecture": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "tensors": {
+                  "type": "object"
+                },
+                "interpretation": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "findings": {
