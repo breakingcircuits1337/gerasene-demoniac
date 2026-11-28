@@ -44,9 +44,13 @@ def main(argv=None):
     parser = Parser(prog="gerasene-demoniac")
     parser.add_argument("--version", action="version", version=__version__)
     subs = parser.add_subparsers(dest="command", required=True)
-    for command in ("inspect", "scan", "compare"):
+    for command in ("inspect", "scan", "compare", "adapter"):
         sub = subs.add_parser(command)
         sub.add_argument("path")
+        if command == "adapter":
+            sub.add_argument("--base", required=True)
+            sub.add_argument("--base-manifest", required=True)
+            sub.add_argument("--manifest-sha256", required=True)
         if command == "compare":
             sub.add_argument("--reference", required=True)
             sub.add_argument("--reference-manifest", required=True)
@@ -88,6 +92,11 @@ def main(argv=None):
             report = compare(args.path, args.reference, args.reference_manifest,
                              args.manifest_sha256, mode=args.mode, metric_mode=args.metric_mode,
                              derivation=args.derivation, budget=budget)
+        elif args.command == "adapter":
+            from .adapters import screen
+            protected = (args.base, args.base_manifest)
+            report = screen(args.path, args.base, args.base_manifest,
+                            args.manifest_sha256, budget=budget)
         else:
             report = scan(args.path, inspect=args.command == "inspect", budget=budget,
                           detector=getattr(args, "detector", None),
@@ -108,6 +117,11 @@ def main(argv=None):
             if args.command == "compare":
                 print(f"Reference verified: {report['reference']['verified']}")
                 print(f"Tensors compared: {report['coverage']['tensors_compared']}")
+            if args.command == "adapter":
+                print(f"Base verified: {report['base']['verified']}")
+                print(f"Targets analyzed: {report['coverage']['targets_analyzed']}")
+                for target in report["targets"]:
+                    print(json.dumps(target, ensure_ascii=True, allow_nan=False))
             for item in report.get("detectors", []):
                 if item["id"] in ("lazarus.v1", "anomaly.v1"):
                     print(json.dumps(item, ensure_ascii=True, allow_nan=False))

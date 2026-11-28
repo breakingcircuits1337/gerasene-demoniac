@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -33,7 +33,7 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Lazarus raw features | Opt-in; dense Llama/Mistral layout with explicit config and five scalar features |
 | Reference differential | Exact release or declared base; independently pinned manifest and streamed tensor differences |
 | Generalized anomalies | Opt-in dense MLP layer cohorts, robust z and bounded spectral descriptors |
-| Adapter screening | Future PR |
+| Adapter screening | SafeTensors conventional LoRA, pinned base, validated target mapping, compact spectral descriptors |
 | Behavioral sandbox, Guardian, SOC integrations | Future PRs |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
@@ -64,6 +64,16 @@ gerasene-demoniac scan /local/checkpoint --detector anomaly --format json
 ```
 
 Within-checkpoint layer cohorts are grouped by projection role, exact shape and dtype. Raw distributions and spectral bounds are reported separately from robust scores. No automatic anomaly-based quarantine or calibrated probability. Optionally add `--anomaly-review-z 4` as an **operator-selected example**, not a validated security threshold; the default is no review threshold. Undefined cohort scores explicitly abstain. See [method and limitations](docs/anomaly.md).
+
+## LoRA adapter screening (experimental)
+
+```sh
+gerasene-demoniac adapter /local/adapter --base /trusted/base \
+  --base-manifest /trusted/base-manifest.json --manifest-sha256 PINNED_SHA256 \
+  --format json
+```
+
+Conventional PEFT LoRA only, with a local independently pinned base and explicit target list. Factors and effective update descriptors are reported separately, without merging or materializing a dense update. Unsupported options and missing base revision abstain. No calibrated classifier or approval. See [adapter screening](docs/adapters.md).
 
 ## Exit codes
 
