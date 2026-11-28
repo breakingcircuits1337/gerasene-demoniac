@@ -1,0 +1,11 @@
+# Foundation architecture
+
+CLI -> trusted configuration -> descriptor-relative inventory -> streamed SHA-256 -> bounded metadata validation -> streamed numeric summaries -> trusted bundled detector registry -> evidence and coverage -> deterministic assessment -> JSON/text report.
+
+The scanner accepts only a local file or directory. The official SafeTensors parser validates the already-open file via Linux procfs; it is never used to run inference. Numerical statistics use little-endian scalar Welford accumulation in fixed element order, independent of read block size. Nonfinite values are excluded from finite statistics and counted separately. Unsupported dtypes abstain. Population variance is M2/n. Arithmetic overflow is represented as null and incomplete coverage.
+
+The detector protocol consumes observations, not shell, network or model execution capabilities. The built-in structural detector flags nonfinite values. No discovery of arbitrary external plugins. Detector errors are recorded without silently passing.
+
+The report schema is versioned independently of package version. Manifest digest is SHA-256 over sorted relative-path records of size and file digest, serialized as compact sorted-key ASCII JSON. A digest is not a signature. Finding IDs use the same canonicalization. The CLI does not grant deployment approval.
+
+Future work follows the master guide: Lazarus features, reference differential, broader anomaly evidence, adapters, behavioral isolation, activation and causal verification, runtime guardian, attestations, ARTEX-DEFENSE, CEMS, benchmarks and UI.

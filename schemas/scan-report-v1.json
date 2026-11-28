@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gerasene Demoniac scan report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scanner_version",
+    "subject",
+    "mode",
+    "assessment",
+    "coverage",
+    "detectors",
+    "findings",
+    "files",
+    "tensors",
+    "configuration",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "scanner_version": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "artifact_id",
+        "format"
+      ],
+      "properties": {
+        "artifact_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "format": {
+          "enum": [
+            "safetensors",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "mode": {
+      "enum": [
+        "inspect",
+        "static-reference-free"
+      ]
+    },
+    "assessment": {
+      "enum": [
+        "no_findings",
+        "review_required",
+        "quarantine_recommended",
+        "incomplete"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "status",
+        "files_inventoried",
+        "files_hashed",
+        "tensors_observed",
+        "tensors_with_statistics",
+        "bytes_read"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "files_inventoried": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_hashed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tensors_observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tensors_with_statistics": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_read": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "detectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "status",
+          "warnings"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "partial",
+              "unsupported",
+              "error",
+              "skipped"
+            ]
+          },
+          "warnings": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "rule_id",
+          "severity",
+          "location",
+          "summary",
+          "observed",
+          "evidence_type",
+          "confidence_kind",
+          "limitations",
+          "recommended_action"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "location": {
+            "type": "object",
+            "required": [
+              "path"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "observed": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "size_bytes",
+          "sha256",
+          "status"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "partial",
+              "unsupported",
+              "error"
+            ]
+          }
+        }
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "path",
+          "dtype",
+          "shape",
+          "count"
+        ]
+      }
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

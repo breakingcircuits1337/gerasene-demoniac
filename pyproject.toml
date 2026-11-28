@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gerasene-demoniac"
+version = "0.1.0"
+description = "BC's GERASENE DEMONIAC: read-only model artifact forensics"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["safetensors==0.5.3", "numpy==2.2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.5", "pytest-cov==6.1.1", "ruff==0.11.13", "mypy==1.16.1", "build==1.2.2.post1", "jsonschema==4.23.0"]
+
+[project.scripts]
+gerasene-demoniac = "gerasene_demoniac.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = false
