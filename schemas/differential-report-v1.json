@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference differential report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_type",
+    "scanner_version",
+    "detector",
+    "mode",
+    "metric_mode",
+    "declared_derivation",
+    "subject",
+    "reference",
+    "compatibility",
+    "files",
+    "tensors",
+    "findings",
+    "coverage",
+    "configuration",
+    "limitations",
+    "assessment"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "report_type": {
+      "const": "reference-differential"
+    },
+    "scanner_version": {
+      "type": "string"
+    },
+    "detector": {
+      "const": "differential.v1"
+    },
+    "mode": {
+      "enum": [
+        "release",
+        "base"
+      ]
+    },
+    "metric_mode": {
+      "enum": [
+        "exact",
+        "numeric"
+      ]
+    },
+    "declared_derivation": {
+      "enum": [
+        null,
+        "fine-tune",
+        "merge",
+        "conversion",
+        "other"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "artifact_id"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "artifact_id",
+        "manifest_sha256",
+        "verified",
+        "source",
+        "revision"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "compatibility": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "status",
+          "candidate",
+          "reference"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "missing",
+              "added",
+              "changed",
+              "unchanged"
+            ]
+          },
+          "candidate": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "candidate_path",
+          "reference_path",
+          "candidate_shape",
+          "reference_shape",
+          "candidate_dtype",
+          "reference_dtype",
+          "status",
+          "metrics"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "candidate_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_shape": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reference_shape": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "candidate_dtype": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_dtype": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "skipped",
+              "added",
+              "missing",
+              "incompatible",
+              "unsupported",
+              "changed",
+              "unchanged"
+            ]
+          },
+          "metrics": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "elements",
+              "bit_changed",
+              "numeric_changed",
+              "l2_delta",
+              "reference_l2",
+              "relative_l2",
+              "max_abs_delta",
+              "nonfinite_pairs",
+              "numeric_status"
+            ],
+            "properties": {
+              "elements": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bit_changed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "numeric_changed": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "l2_delta": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "reference_l2": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "relative_l2": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "max_abs_delta": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "nonfinite_pairs": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "numeric_status": {
+                "enum": [
+                  "not_requested",
+                  "invalid",
+                  "zero_baseline",
+                  "relative_overflow",
+                  "completed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "severity",
+          "location",
+          "evidence_id"
+        ]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "status",
+        "bytes_read",
+        "tensors_expected",
+        "tensors_compared"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "bytes_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tensors_expected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tensors_compared": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment": {
+      "enum": [
+        "no_findings",
+        "review_required",
+        "quarantine_recommended",
+        "incomplete"
+      ]
+    }
+  }
+}

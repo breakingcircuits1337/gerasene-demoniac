@@ -11,3 +11,5 @@ The report schema is versioned independently of package version. Manifest digest
 Future work follows the master guide: Lazarus features, reference differential, broader anomaly evidence, adapters, behavioral isolation, activation and causal verification, runtime guardian, attestations, ARTEX-DEFENSE, CEMS, benchmarks and UI.
 
 PR #2 adds an explicit optional Lazarus feature extractor before final inventory revalidation. It uses the same open-artifact identity checks and resource meter, with local config plus shape validation. It returns five scalar observations and abstention diagnostics, not findings of compromise. See [Lazarus method](lazarus.md).
+
+PR #3 adds a separate reference-differential report and CLI. A single shared resource meter covers the external pinned manifest, both descriptor-relative snapshots, tensor comparisons and final identity checks. No inference or automatic mutation. See [reference differential](differential.md).

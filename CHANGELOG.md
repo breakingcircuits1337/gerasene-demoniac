@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (reference differential candidate)
+
+Offline pinned reference verification, exact release and declared-base comparison, bounded exact-bit and floating numerical delta evidence, independent report schema and CLI.
+
 ## 0.2.0 (Lazarus features candidate)
 
 Opt-in read-only dense gated-MLP feature extraction, bounded tensor reads, architecture metadata/shape checks and explicit validity/abstention. No classifier or detection efficacy claim.
