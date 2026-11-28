@@ -13,3 +13,5 @@ Future work follows the master guide: Lazarus features, reference differential, 
 PR #2 adds an explicit optional Lazarus feature extractor before final inventory revalidation. It uses the same open-artifact identity checks and resource meter, with local config plus shape validation. It returns five scalar observations and abstention diagnostics, not findings of compromise. See [Lazarus method](lazarus.md).
 
 PR #3 adds a separate reference-differential report and CLI. A single shared resource meter covers the external pinned manifest, both descriptor-relative snapshots, tensor comparisons and final identity checks. No inference or automatic mutation. See [reference differential](differential.md).
+
+PR #4 adds opt-in anomaly.v1 to the same validated descriptor and shared meter path. Matching dense MLP role/shape/dtype cohorts receive raw summaries and median/MAD scores. The optional operator threshold generates low-severity review evidence only; no default threshold, classifier or quarantine. See [anomaly evidence](anomaly.md).

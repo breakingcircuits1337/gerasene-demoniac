@@ -1,5 +1,6 @@
 """Deterministic artifact observations; no deployment approval is issued."""
 import hashlib
+import math
 from pathlib import PurePosixPath
 
 from . import __version__
@@ -14,14 +15,22 @@ CODE = {".py", ".pyc", ".so", ".dll", ".exe", ".sh", ".bat", ".ps1"}
 UNSUPPORTED = {".gguf", ".onnx", ".h5", ".hdf5", ".npz", ".npy", ".tflite"}
 
 
-def scan(path, *, inspect=False, budget=None, detector=None):
-    if detector not in (None, 'lazarus', 'lazarus.v1') or (inspect and detector):
+def scan(path, *, inspect=False, budget=None, detector=None, anomaly_review_z=None):
+    if detector not in (None, 'lazarus', 'lazarus.v1', 'anomaly', 'anomaly.v1') or (inspect and detector):
         raise ValueError('unsupported detector selection')
+    is_anomaly = detector in ('anomaly', 'anomaly.v1')
+    if anomaly_review_z is not None:
+        if (not is_anomaly or type(anomaly_review_z) not in (int, float)
+                or not math.isfinite(anomaly_review_z) or anomaly_review_z <= 0):
+            raise ValueError('positive finite review threshold requires anomaly detector')
+    if detector:
+        from . import anomaly, lazarus
+        engine = anomaly if is_anomaly else lazarus
     neural = None
     locations = {}
     if detector:
-        from . import lazarus
-        neural = lazarus.result('skipped', ['Foundation intake not completed'])
+        neural = engine.result('skipped', ['Foundation intake not completed'])
+    final_inventory_verified = False
     budget = budget or Budget()
     meter = Meter(budget)
     files, tensors, findings, indexes, headers = [], [], [], {}, {}
@@ -120,16 +129,19 @@ def scan(path, *, inspect=False, budget=None, detector=None):
                     complete = False
                     add("GD-SHARD-003", "medium", ".", "Shard inventory not fully indexed")
             if detector and complete and headers and tensors and single is None:
-                from . import lazarus
-                neural = lazarus.extract(root, entries, locations, meter)
+                if is_anomaly:
+                    neural = anomaly.extract(root, entries, locations, meter, anomaly_review_z)
+                else:
+                    neural = lazarus.extract(root, entries, locations, meter)
             elif detector and complete and single is not None:
-                from . import lazarus
-                neural = lazarus.result('unsupported', ['Directory with config.json required'])
+                neural = engine.result('unsupported', ['Directory with config.json required'])
             after, after_rejected = inventory(root, single, meter)
             if after != entries or after_rejected != rejected:
                 integrity_complete = False
                 complete = False
                 add("GD-INT-003", "high", ".", "Inventory changed during scan")
+            else:
+                final_inventory_verified = True
     except LimitError as exc:
         complete = False
         add("GD-LIMIT-001", "medium", ".", str(exc))
@@ -146,6 +158,7 @@ def scan(path, *, inspect=False, budget=None, detector=None):
         add("GD-COVER-001", "medium", ".", "No supported tensors available")
     digest = None
     if (inventory_complete and integrity_complete and len(files) == total_expected
+            and (not is_anomaly or final_inventory_verified)
             and files and all(f["sha256"] is not None for f in files)):
         manifest = [{k: f[k] for k in ("path", "size_bytes", "sha256")} for f in files]
         digest = hashlib.sha256(canonical(manifest)).hexdigest()
@@ -156,8 +169,12 @@ def scan(path, *, inspect=False, budget=None, detector=None):
             complete = False
     if neural is not None:
         if not integrity_complete or any(f["severity"] == "high" for f in findings):
-            from . import lazarus
-            neural = lazarus.result("skipped", ["Integrity or unsafe-loader check failed"])
+            neural = engine.result("skipped", ["Integrity or unsafe-loader check failed"])
+        if is_anomaly:
+            if not final_inventory_verified and neural["projections"]:
+                neural = anomaly.result("partial", ["Final inventory revalidation incomplete"])
+            neural["policy"]["absolute_z_threshold"] = anomaly_review_z
+            findings.extend(anomaly.review_findings(neural))
         if neural["status"] != "completed":
             complete = False
     findings.sort(key=lambda f: (f["location"]["path"], f["rule_id"],
@@ -177,7 +194,8 @@ def scan(path, *, inspect=False, budget=None, detector=None):
                      "bytes_read": meter.bytes_read},
         "detectors": [result.summary() for result in detectors] + ([neural] if neural is not None else []),
         "findings": findings, "files": files, "tensors": tensors,
-        "configuration": {**budget.as_dict(), **({"detector": "lazarus.v1"} if detector else {})},
+        "configuration": {**budget.as_dict(), **({"detector": neural["id"]} if neural is not None else {}),
+                          **({"anomaly_review_z": anomaly_review_z} if is_anomaly else {})},
         "limitations": ["Static observations only; no behavioral detection or calibrated backdoor verdict.",
                         "Hashes identify bytes, not trusted origin or benign behavior.",
                         "Working-memory and wall-time limits are cooperative, not OS-enforced.",

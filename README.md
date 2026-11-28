@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -32,6 +32,7 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Other known model formats | Explicit incomplete coverage |
 | Lazarus raw features | Opt-in; dense Llama/Mistral layout with explicit config and five scalar features |
 | Reference differential | Exact release or declared base; independently pinned manifest and streamed tensor differences |
+| Generalized anomalies | Opt-in dense MLP layer cohorts, robust z and bounded spectral descriptors |
 | Adapter screening | Future PR |
 | Behavioral sandbox, Guardian, SOC integrations | Future PRs |
 
@@ -55,6 +56,14 @@ gerasene-demoniac compare /local/candidate --reference /trusted/reference \
 ```
 
 Use an independently obtained SHA-256 pin for the external manifest, never a manifest supplied with the candidate. For a declared fine-tune or merge use `--mode base --derivation fine-tune` (or `merge`) and `--metric-mode numeric`. Differences are evidence for review, not proof of malicious edits. See [reference comparison and manifest format](docs/differential.md).
+
+## Generalized anomaly evidence (experimental)
+
+```sh
+gerasene-demoniac scan /local/checkpoint --detector anomaly --format json
+```
+
+Within-checkpoint layer cohorts are grouped by projection role, exact shape and dtype. Raw distributions and spectral bounds are reported separately from robust scores. No automatic anomaly-based quarantine or calibrated probability. Optionally add `--anomaly-review-z 4` as an **operator-selected example**, not a validated security threshold; the default is no review threshold. Undefined cohort scores explicitly abstain. See [method and limitations](docs/anomaly.md).
 
 ## Exit codes
 
