@@ -212,6 +212,259 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "anomaly.v1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "required": [
+                "architecture",
+                "projections",
+                "cohorts",
+                "metrics",
+                "benign_explanations",
+                "policy",
+                "interpretation"
+              ],
+              "properties": {
+                "architecture": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "metrics": {
+                  "const": [
+                    "log_rms",
+                    "row_energy_max_fraction",
+                    "column_energy_max_fraction",
+                    "stable_rank_lower",
+                    "stable_rank_upper"
+                  ]
+                },
+                "benign_explanations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "interpretation": {
+                  "type": "string"
+                },
+                "policy": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "absolute_z_threshold"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "operator_review_only"
+                    },
+                    "absolute_z_threshold": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                },
+                "projections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "layer",
+                      "role",
+                      "name",
+                      "path",
+                      "shape",
+                      "dtype",
+                      "metrics",
+                      "scores",
+                      "score_status",
+                      "distribution",
+                      "status"
+                    ],
+                    "properties": {
+                      "layer": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "role": {
+                        "enum": [
+                          "gate_proj",
+                          "up_proj",
+                          "down_proj"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "shape": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "dtype": {
+                        "enum": [
+                          "F16",
+                          "BF16",
+                          "F32",
+                          "F64"
+                        ]
+                      },
+                      "metrics": {
+                        "type": "object",
+                        "required": [
+                          "log_rms",
+                          "row_energy_max_fraction",
+                          "column_energy_max_fraction",
+                          "stable_rank_lower",
+                          "stable_rank_upper"
+                        ],
+                        "properties": {
+                          "log_rms": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "row_energy_max_fraction": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "column_energy_max_fraction": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "stable_rank_lower": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "stable_rank_upper": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      },
+                      "scores": {
+                        "type": "object",
+                        "required": [
+                          "log_rms",
+                          "row_energy_max_fraction",
+                          "column_energy_max_fraction",
+                          "stable_rank_lower",
+                          "stable_rank_upper"
+                        ],
+                        "properties": {
+                          "log_rms": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "row_energy_max_fraction": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "column_energy_max_fraction": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "stable_rank_lower": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "stable_rank_upper": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      },
+                      "score_status": {
+                        "type": "object"
+                      },
+                      "distribution": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "completed",
+                          "partial"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "cohorts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "role",
+                      "shape",
+                      "dtype",
+                      "count",
+                      "statistics"
+                    ],
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "shape": {
+                        "type": "array"
+                      },
+                      "dtype": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "statistics": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }

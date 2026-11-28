@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (experimental anomaly evidence)
+
+Opt-in architecture-cohort projection statistics, dimensionless spectral bounds, robust z scores and explicit review-only policy, with diagnostics and synthetic controls.
+
 ## 0.3.0 (reference differential candidate)
 
 Offline pinned reference verification, exact release and declared-base comparison, bounded exact-bit and floating numerical delta evidence, independent report schema and CLI.

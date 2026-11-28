@@ -55,7 +55,9 @@ def main(argv=None):
             sub.add_argument("--metric-mode", choices=("exact", "numeric"), default="exact")
             sub.add_argument("--derivation", choices=("fine-tune", "merge", "conversion", "other"))
         if command == "scan":
-            sub.add_argument("--detector", choices=("lazarus", "lazarus.v1"))
+            sub.add_argument("--detector", choices=("lazarus", "lazarus.v1", "anomaly", "anomaly.v1"))
+            sub.add_argument("--anomaly-review-z", type=float,
+                             help="explicit positive absolute robust-z review threshold (no default)")
         sub.add_argument("--format", choices=("text", "json"), default="text")
         sub.add_argument("--output", help="new JSON report file outside input")
         sub.add_argument("--max-memory-mib", type=int, default=1024)
@@ -88,7 +90,8 @@ def main(argv=None):
                              derivation=args.derivation, budget=budget)
         else:
             report = scan(args.path, inspect=args.command == "inspect", budget=budget,
-                          detector=getattr(args, "detector", None))
+                          detector=getattr(args, "detector", None),
+                          anomaly_review_z=getattr(args, "anomaly_review_z", None))
         payload = canonical(report) + b"\n"
         if len(payload) > budget.max_output_bytes:
             raise ValueError("report exceeds output budget")
@@ -106,7 +109,7 @@ def main(argv=None):
                 print(f"Reference verified: {report['reference']['verified']}")
                 print(f"Tensors compared: {report['coverage']['tensors_compared']}")
             for item in report.get("detectors", []):
-                if item["id"] == "lazarus.v1":
+                if item["id"] in ("lazarus.v1", "anomaly.v1"):
                     print(json.dumps(item, ensure_ascii=True, allow_nan=False))
             print("Static analysis only; not a model safety certification.")
         return EXIT_CODES[report["assessment"]]
