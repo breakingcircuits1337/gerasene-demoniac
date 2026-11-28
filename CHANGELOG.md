@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (experimental adapter screening)
+
+Conventional PEFT LoRA config and target validation, pinned base verification, bounded reduced-QR/SVD descriptors, base-relative norms and separate adapter report with no merging.
+
 ## 0.4.0 (experimental anomaly evidence)
 
 Opt-in architecture-cohort projection statistics, dimensionless spectral bounds, robust z scores and explicit review-only policy, with diagnostics and synthetic controls.

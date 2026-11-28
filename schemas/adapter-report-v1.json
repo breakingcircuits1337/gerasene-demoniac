@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adapter screening report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_type",
+    "scanner_version",
+    "detector",
+    "subject",
+    "base",
+    "declared",
+    "architecture",
+    "files",
+    "targets",
+    "findings",
+    "coverage",
+    "configuration",
+    "limitations",
+    "assessment"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "report_type": {
+      "const": "adapter-screen"
+    },
+    "scanner_version": {
+      "type": "string"
+    },
+    "detector": {
+      "const": "adapter.v1"
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "artifact_id"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "artifact_id",
+        "manifest_sha256",
+        "verified",
+        "source",
+        "revision"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "declared": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "rank",
+        "alpha",
+        "scale",
+        "targets",
+        "source",
+        "revision"
+      ],
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "architecture": {
+      "enum": [
+        null,
+        "llama",
+        "mistral"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "module",
+          "shape",
+          "rank",
+          "scale",
+          "factor_a",
+          "factor_b",
+          "base_path",
+          "base_dtype",
+          "metrics"
+        ],
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0
+          },
+          "factor_a": {
+            "type": "object",
+            "required": [
+              "name",
+              "path",
+              "dtype"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "dtype": {
+                "enum": [
+                  "F16",
+                  "BF16",
+                  "F32",
+                  "F64"
+                ]
+              }
+            }
+          },
+          "factor_b": {
+            "type": "object",
+            "required": [
+              "name",
+              "path",
+              "dtype"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "dtype": {
+                "enum": [
+                  "F16",
+                  "BF16",
+                  "F32",
+                  "F64"
+                ]
+              }
+            }
+          },
+          "base_path": {
+            "type": "string"
+          },
+          "base_dtype": {
+            "enum": [
+              "F16",
+              "BF16",
+              "F32",
+              "F64"
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "required": [
+              "factor_a_l2",
+              "factor_b_l2",
+              "effective_l2",
+              "effective_spectral_norm",
+              "effective_stable_rank",
+              "base_l2",
+              "relative_l2",
+              "relative_status"
+            ],
+            "properties": {
+              "factor_a_l2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "factor_b_l2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "effective_l2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "effective_spectral_norm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "effective_stable_rank": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "base_l2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "relative_l2": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "relative_status": {
+                "enum": [
+                  "zero_base",
+                  "undefined",
+                  "completed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "severity",
+          "location",
+          "evidence_id"
+        ]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "status",
+        "targets_expected",
+        "targets_analyzed",
+        "bytes_read"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "targets_expected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "targets_analyzed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_read": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment": {
+      "enum": [
+        "no_findings",
+        "review_required",
+        "quarantine_recommended",
+        "incomplete"
+      ]
+    }
+  }
+}

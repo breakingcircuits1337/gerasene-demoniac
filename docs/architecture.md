@@ -15,3 +15,5 @@ PR #2 adds an explicit optional Lazarus feature extractor before final inventory
 PR #3 adds a separate reference-differential report and CLI. A single shared resource meter covers the external pinned manifest, both descriptor-relative snapshots, tensor comparisons and final identity checks. No inference or automatic mutation. See [reference differential](differential.md).
 
 PR #4 adds opt-in anomaly.v1 to the same validated descriptor and shared meter path. Matching dense MLP role/shape/dtype cohorts receive raw summaries and median/MAD scores. The optional operator threshold generates low-severity review evidence only; no default threshold, classifier or quarantine. See [anomaly evidence](anomaly.md).
+
+PR #5 adds adapter.v1 as a separate local CLI command and report. It verifies an external pinned base using the PR #3 manifest contract, checks conventional PEFT target mappings against validated dense model metadata and shapes, and computes compact effective-update descriptors without constructing the dense update. See [adapter screening](adapters.md).
