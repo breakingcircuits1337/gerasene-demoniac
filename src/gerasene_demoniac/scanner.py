@@ -14,7 +14,14 @@ CODE = {".py", ".pyc", ".so", ".dll", ".exe", ".sh", ".bat", ".ps1"}
 UNSUPPORTED = {".gguf", ".onnx", ".h5", ".hdf5", ".npz", ".npy", ".tflite"}
 
 
-def scan(path, *, inspect=False, budget=None):
+def scan(path, *, inspect=False, budget=None, detector=None):
+    if detector not in (None, 'lazarus', 'lazarus.v1') or (inspect and detector):
+        raise ValueError('unsupported detector selection')
+    neural = None
+    locations = {}
+    if detector:
+        from . import lazarus
+        neural = lazarus.result('skipped', ['Foundation intake not completed'])
     budget = budget or Budget()
     meter = Meter(budget)
     files, tensors, findings, indexes, headers = [], [], [], {}, {}
@@ -48,6 +55,8 @@ def scan(path, *, inspect=False, budget=None):
                             headers[name] = set(specs)
                             for key in sorted(specs):
                                 spec = specs[key]
+                                if detector:
+                                    locations[key] = (name, base, spec)
                                 data = {k: v for k, v in spec.items() if k != "offsets"}
                                 data["path"] = name
                                 if not inspect:
@@ -110,6 +119,12 @@ def scan(path, *, inspect=False, budget=None):
                 if indexed != set(headers):
                     complete = False
                     add("GD-SHARD-003", "medium", ".", "Shard inventory not fully indexed")
+            if detector and complete and headers and tensors and single is None:
+                from . import lazarus
+                neural = lazarus.extract(root, entries, locations, meter)
+            elif detector and complete and single is not None:
+                from . import lazarus
+                neural = lazarus.result('unsupported', ['Directory with config.json required'])
             after, after_rejected = inventory(root, single, meter)
             if after != entries or after_rejected != rejected:
                 integrity_complete = False
@@ -139,6 +154,12 @@ def scan(path, *, inspect=False, budget=None):
         findings.extend(result.findings)
         if result.status != Status.COMPLETED:
             complete = False
+    if neural is not None:
+        if not integrity_complete or any(f["severity"] == "high" for f in findings):
+            from . import lazarus
+            neural = lazarus.result("skipped", ["Integrity or unsafe-loader check failed"])
+        if neural["status"] != "completed":
+            complete = False
     findings.sort(key=lambda f: (f["location"]["path"], f["rule_id"],
                                  f["location"].get("tensor", "")))
     assessment = assess(findings, complete)
@@ -154,10 +175,10 @@ def scan(path, *, inspect=False, budget=None):
                      "tensors_observed": len(tensors),
                      "tensors_with_statistics": sum(t.get("statistics") is not None for t in tensors),
                      "bytes_read": meter.bytes_read},
-        "detectors": [result.summary() for result in detectors],
+        "detectors": [result.summary() for result in detectors] + ([neural] if neural is not None else []),
         "findings": findings, "files": files, "tensors": tensors,
-        "configuration": budget.as_dict(),
-        "limitations": ["Static structural checks only; no behavioral or backdoor detection.",
+        "configuration": {**budget.as_dict(), **({"detector": "lazarus.v1"} if detector else {})},
+        "limitations": ["Static observations only; no behavioral detection or calibrated backdoor verdict.",
                         "Hashes identify bytes, not trusted origin or benign behavior.",
                         "Working-memory and wall-time limits are cooperative, not OS-enforced.",
                         "No deployment authorization; use isolated read-only immutable storage.",

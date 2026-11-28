@@ -46,6 +46,8 @@ def main(argv=None):
     for command in ("inspect", "scan"):
         sub = subs.add_parser(command)
         sub.add_argument("path")
+        if command == "scan":
+            sub.add_argument("--detector", choices=("lazarus", "lazarus.v1"))
         sub.add_argument("--format", choices=("text", "json"), default="text")
         sub.add_argument("--output", help="new JSON report file outside input")
         sub.add_argument("--max-memory-mib", type=int, default=1024)
@@ -69,7 +71,8 @@ def main(argv=None):
                         max_seconds=args.max_seconds, max_files=args.max_files,
                         max_depth=args.max_depth, max_tensors=args.max_tensors,
                         max_output_bytes=args.max_output_bytes)
-        report = scan(args.path, inspect=args.command == "inspect", budget=budget)
+        report = scan(args.path, inspect=args.command == "inspect", budget=budget,
+                      detector=getattr(args, "detector", None))
         payload = canonical(report) + b"\n"
         if len(payload) > budget.max_output_bytes:
             raise ValueError("report exceeds output budget")
@@ -83,6 +86,9 @@ def main(argv=None):
             print(f"Artifact: {report['subject']['artifact_id']}")
             for item in report["findings"]:
                 print(json.dumps(item, ensure_ascii=True, allow_nan=False))
+            for item in report["detectors"]:
+                if item["id"] == "lazarus.v1":
+                    print(json.dumps(item, ensure_ascii=True, allow_nan=False))
             print("Static analysis only; not a model safety certification.")
         return EXIT_CODES[report["assessment"]]
     except (ValueError, OSError) as exc:

@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. This initial foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. **It is not yet a Lazarus detector, does not certify models as safe, and does not authorize deployment.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -30,10 +30,20 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Statistics | F16/BF16/F32/F64, finite count, min/max, mean, population variance |
 | Unsafe formats/code | Hash and flag without execution or deserialization |
 | Other known model formats | Explicit incomplete coverage |
-| Lazarus features, differential, adapters | Future PRs |
+| Lazarus raw features | Opt-in; dense Llama/Mistral layout with explicit config and five scalar features |
+| Reference differential, adapters | Future PRs |
 | Behavioral sandbox, Guardian, SOC integrations | Future PRs |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
+
+## Lazarus neural forensics (experimental)
+
+```sh
+gerasene-demoniac scan /local/checkpoint --detector lazarus --format json
+gerasene-demoniac scan /local/checkpoint --detector lazarus --output /local/lazarus.json
+```
+
+The directory must contain root config.json and local SafeTensors weights. The default structural scan remains unchanged. The detector produces five ordered raw scalar measurements with validity mask and diagnostics; incomplete or unsupported features cause an incomplete assessment. No fitted classifier, token IDs, trigger inference, weight modification or model execution. See [method, support and limitations](docs/lazarus.md).
 
 ## Exit codes
 

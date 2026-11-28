@@ -9,3 +9,5 @@ The detector protocol consumes observations, not shell, network or model executi
 The report schema is versioned independently of package version. Manifest digest is SHA-256 over sorted relative-path records of size and file digest, serialized as compact sorted-key ASCII JSON. A digest is not a signature. Finding IDs use the same canonicalization. The CLI does not grant deployment approval.
 
 Future work follows the master guide: Lazarus features, reference differential, broader anomaly evidence, adapters, behavioral isolation, activation and causal verification, runtime guardian, attestations, ARTEX-DEFENSE, CEMS, benchmarks and UI.
+
+PR #2 adds an explicit optional Lazarus feature extractor before final inventory revalidation. It uses the same open-artifact identity checks and resource meter, with local config plus shape validation. It returns five scalar observations and abstention diagnostics, not findings of compromise. See [Lazarus method](lazarus.md).
