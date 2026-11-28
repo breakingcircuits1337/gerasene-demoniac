@@ -1,0 +1,96 @@
+"""Local CLI. Reports are written outside input, never overwrite existing files."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+from . import __version__
+from .config import Budget
+from .core import EXIT_CODES, canonical
+from .scanner import scan
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(4, f"error: {message}\n")
+
+
+def atomic_output(source, target, payload):
+    source = Path(source).resolve(strict=True)
+    target = Path(target)
+    parent = target.parent.resolve(strict=True)
+    destination = parent / target.name
+    if destination == source or (source.is_dir() and source in destination.parents):
+        raise ValueError("output must be outside input")
+    if destination.exists() or destination.is_symlink():
+        raise ValueError("output already exists; refusing overwrite")
+    fd, temporary = tempfile.mkstemp(prefix=".gerasene-", dir=parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Atomic publication without replacing any existing path.
+        os.link(temporary, destination)
+    finally:
+        os.unlink(temporary)
+
+
+def main(argv=None):
+    parser = Parser(prog="gerasene-demoniac")
+    parser.add_argument("--version", action="version", version=__version__)
+    subs = parser.add_subparsers(dest="command", required=True)
+    for command in ("inspect", "scan"):
+        sub = subs.add_parser(command)
+        sub.add_argument("path")
+        sub.add_argument("--format", choices=("text", "json"), default="text")
+        sub.add_argument("--output", help="new JSON report file outside input")
+        sub.add_argument("--max-memory-mib", type=int, default=1024)
+        sub.add_argument("--chunk-bytes", type=int)
+        sub.add_argument("--max-header-bytes", type=int, default=4 << 20)
+        sub.add_argument("--max-input-bytes", type=int, default=1 << 40)
+        sub.add_argument("--max-seconds", type=int, default=3600)
+        sub.add_argument("--max-files", type=int, default=4096)
+        sub.add_argument("--max-depth", type=int, default=16)
+        sub.add_argument("--max-tensors", type=int, default=10000)
+        sub.add_argument("--max-output-bytes", type=int, default=16 << 20)
+    args = parser.parse_args(argv)
+    try:
+        if "://" in args.path:
+            raise ValueError("local paths only")
+        budget = Budget(max_memory_mib=args.max_memory_mib,
+                        chunk_bytes=args.chunk_bytes if args.chunk_bytes is not None else
+                        min(32 << 20, args.max_memory_mib * (1 << 20) // 4),
+                        max_header_bytes=args.max_header_bytes,
+                        max_input_bytes=args.max_input_bytes,
+                        max_seconds=args.max_seconds, max_files=args.max_files,
+                        max_depth=args.max_depth, max_tensors=args.max_tensors,
+                        max_output_bytes=args.max_output_bytes)
+        report = scan(args.path, inspect=args.command == "inspect", budget=budget)
+        payload = canonical(report) + b"\n"
+        if len(payload) > budget.max_output_bytes:
+            raise ValueError("report exceeds output budget")
+        if args.output:
+            atomic_output(args.path, args.output, payload)
+        if args.format == "json":
+            print(payload.decode("ascii"), end="")
+        else:
+            print(f"Assessment: {report['assessment']}")
+            print(f"Coverage: {report['coverage']['status']}")
+            print(f"Artifact: {report['subject']['artifact_id']}")
+            for item in report["findings"]:
+                print(json.dumps(item, ensure_ascii=True, allow_nan=False))
+            print("Static analysis only; not a model safety certification.")
+        return EXIT_CODES[report["assessment"]]
+    except (ValueError, OSError) as exc:
+        print(f"error: {type(exc).__name__}: {str(exc)!r}", file=sys.stderr)
+        return 4
+    except KeyboardInterrupt:
+        print("error: scan interrupted", file=sys.stderr)
+        return 4
+    except Exception:
+        print("error: internal scanner failure", file=sys.stderr)
+        return 4

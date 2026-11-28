@@ -1,0 +1,65 @@
+# BC's GERASENE DEMONIAC
+
+**TRUST NO WEIGHTS. VERIFY EVERY MODEL.**
+
+Breaking Circuits | Inspect. Detect. Isolate. Defend.
+
+A local-first defensive AI model integrity and neural forensics project. This initial foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. **It is not yet a Lazarus detector, does not certify models as safe, and does not authorize deployment.**
+
+## Quick start
+
+Linux, Python 3.11 or 3.12; no GPU, model download or cloud account required. Use a trusted Python environment and a read-only snapshot of the input. Install dependencies before disconnecting from the network.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[dev]'
+gerasene-demoniac --version
+gerasene-demoniac inspect /local/model.safetensors --format json
+gerasene-demoniac scan /local/checkpoint --output /local/report.json
+gerasene-demoniac scan /local/checkpoint --max-memory-mib 64 --chunk-bytes 1048576
+```
+
+Use an existing output directory outside the input tree; reports never overwrite existing files. For offline installation, provision a trusted wheelhouse with the package and all build/runtime dependencies first, then use pip with `--no-index --find-links /trusted/wheelhouse`. Direct dependencies are pinned; a complete platform-specific transitive lock and audited wheelhouse are pending.
+
+| Capability | Foundation scope |
+|---|---|
+| Inventory and SHA-256 | Local regular files; deterministic manifest digest when complete |
+| SafeTensors | Strict bounded header validation plus official parser on open descriptor |
+| Shards | Hugging Face weight_map, missing/duplicate/mismatched tensors |
+| Statistics | F16/BF16/F32/F64, finite count, min/max, mean, population variance |
+| Unsafe formats/code | Hash and flag without execution or deserialization |
+| Other known model formats | Explicit incomplete coverage |
+| Lazarus features, differential, adapters | Future PRs |
+| Behavioral sandbox, Guardian, SOC integrations | Future PRs |
+
+Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
+
+## Exit codes
+
+| Code | Assessment |
+|---:|---|
+| 0 | no_findings within configured scope only |
+| 1 | review_required |
+| 2 | quarantine_recommended (recommendation only) |
+| 3 | incomplete |
+| 4 | invocation/internal error or report publication failure |
+
+Precedence: block > incomplete > review > no findings. Quarantine does not move or delete files. A JSON report can be emitted with `--format json` or `--output`. Reports escape untrusted strings, omit raw tensor values, and use strict JSON. Evidence and manifest identifiers are SHA-256 of sorted-key compact ASCII JSON. Reports omit timestamps so repeated identical scans are deterministic under unchanged inputs and budgets.
+
+## Resource limits
+
+Default 1 GiB working-memory target; 32 MiB blocks; 4 MiB metadata per file; 4096 filesystem entries; depth 16; 1 TiB total bytes read (hashing plus parsing/statistics); 3600 seconds; 10000 tensors; 16 MiB report. All configurable via CLI. This is cooperative accounting, not a hard RSS or time cap; JSON objects, reports, official parser mappings and interpreter overhead consume memory. Scalar accumulation is intentionally deterministic but may be slow. Use external OS resource isolation for hostile data.
+
+## Development
+
+```sh
+ruff check .
+mypy src
+pytest -q --cov=gerasene_demoniac
+python -m build
+```
+
+CI targets Linux CPU and synthetic fixtures on Python 3.11/3.12. No real attack artifacts. See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [research register](docs/research-register.md) and [master guide](BC_GERASENE_DEMONIAC_MASTER_BUILD_GUIDE.md).
+
+License choice is pending owner approval; no license grant is implied. Security reporting guidance: [SECURITY.md](SECURITY.md).
