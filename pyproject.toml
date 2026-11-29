@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gerasene-demoniac"
-version = "0.14.0"
+version = "0.15.0"
 description = "BC's GERASENE DEMONIAC: read-only model artifact forensics"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,6 +23,11 @@ gerasene-dashboard = "gerasene_demoniac.dashboard:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.data-files]
+"share/gerasene-demoniac" = ["README.md", "SECURITY.md", "CHANGELOG.md", "CONTRIBUTING.md", "BC_GERASENE_DEMONIAC_MASTER_BUILD_GUIDE.md"]
+"share/gerasene-demoniac/schemas" = ["schemas/*.json"]
+"share/gerasene-demoniac/docs" = ["docs/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

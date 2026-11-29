@@ -33,11 +33,19 @@ jobs:
       - name: Build and smoke test wheel
         run: |
           python -m build
+          python -c 'import runpy; from pathlib import Path; m=runpy.run_path("scripts/release_verify.py"); root=Path("."); print(m["verify_wheel"](next(Path("dist").glob("*.whl")),root,"0.15.0")); print(m["verify_sdist"](next(Path("dist").glob("*.tar.gz")),root,"0.15.0"))'
           python -m venv /tmp/gd-wheel
           /tmp/gd-wheel/bin/pip install dist/*.whl
           /tmp/gd-wheel/bin/gerasene-demoniac --version
           /tmp/gd-wheel/bin/python -m gerasene_demoniac --help
           /tmp/gd-wheel/bin/gerasene-dashboard --help
+          /tmp/gd-wheel/bin/gerasene-artex-export --help
+          /tmp/gd-wheel/bin/gerasene-cems --help
+          /tmp/gd-wheel/bin/gerasene-benchmark --help
+          /tmp/gd-wheel/bin/gerasene-guardian-demo
+          /tmp/gd-wheel/bin/python -m pip check
+          test -f /tmp/gd-wheel/share/gerasene-demoniac/schemas/scan-report-v1.json
+          test -f /tmp/gd-wheel/share/gerasene-demoniac/docs/release.md
   sandbox-fixture:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
