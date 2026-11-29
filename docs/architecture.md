@@ -17,3 +17,5 @@ PR #3 adds a separate reference-differential report and CLI. A single shared res
 PR #4 adds opt-in anomaly.v1 to the same validated descriptor and shared meter path. Matching dense MLP role/shape/dtype cohorts receive raw summaries and median/MAD scores. The optional operator threshold generates low-severity review evidence only; no default threshold, classifier or quarantine. See [anomaly evidence](anomaly.md).
 
 PR #5 adds adapter.v1 as a separate local CLI command and report. It verifies an external pinned base using the PR #3 manifest contract, checks conventional PEFT target mappings against validated dense model metadata and shapes, and computes compact effective-update descriptors without constructing the dense update. See [adapter screening](adapters.md).
+
+PR #6 separates trusted host orchestration from a pinned local image worker. It stages only allowed checkpoint files after manifest and descriptor validation, inspects container isolation before start, verifies worker probes, bounds stdout and wall time, and forcibly removes the container. Synthetic outcomes are structured and no tools execute. See [sandbox](sandbox.md).

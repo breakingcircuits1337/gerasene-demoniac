@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (experimental behavioral sandbox)
+
+Opt-in externally constrained local Docker worker, fixed matched synthetic tasks, mock-action outcome reporting, isolation fixture, optional pinned CPU inference and baseline comparison.
+
 ## 0.5.0 (experimental adapter screening)
 
 Conventional PEFT LoRA config and target validation, pinned base verification, bounded reduced-QR/SVD descriptors, base-relative norms and separate adapter report with no merging.

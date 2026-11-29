@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -34,7 +34,8 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Reference differential | Exact release or declared base; independently pinned manifest and streamed tensor differences |
 | Generalized anomalies | Opt-in dense MLP layer cohorts, robust z and bounded spectral descriptors |
 | Adapter screening | SafeTensors conventional LoRA, pinned base, validated target mapping, compact spectral descriptors |
-| Behavioral sandbox, Guardian, SOC integrations | Future PRs |
+| Behavioral sandbox | Opt-in local Docker worker, fixed synthetic mock-action trials; experimental CPU inference |
+| Guardian, SOC integrations | Future PRs |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
 
@@ -74,6 +75,18 @@ gerasene-demoniac adapter /local/adapter --base /trusted/base \
 ```
 
 Conventional PEFT LoRA only, with a local independently pinned base and explicit target list. Factors and effective update descriptors are reported separately, without merging or materializing a dense update. Unsupported options and missing base revision abstain. No calibrated classifier or approval. See [adapter screening](docs/adapters.md).
+
+## Isolated behavioral sandbox (experimental)
+
+Separate trusted image provisioning is required. Start with the isolation-only fixture (no model evaluated; exit 3 by design):
+
+```sh
+docker build --target fixture -f sandbox/Dockerfile -t gd-fixture .
+IMAGE=$(docker image inspect gd-fixture --format '{{.Id}}')
+gerasene-demoniac behavior . --backend fixture --image "$IMAGE" --format json
+```
+
+The optional model image supports narrow dense Llama/Mistral local single-file SafeTensors CPU inference, independently pinned manifest, fixed synthetic tasks and no real tools. Read [sandbox setup, trust requirements and limitations](docs/sandbox.md) before using it. No automatic model execution during static scanning. Use a dedicated isolated VM for untrusted artifacts.
 
 ## Exit codes
 
