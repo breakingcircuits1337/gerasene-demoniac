@@ -1,0 +1,1857 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gerasene CEMS local graph packet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "scope_id",
+    "source_kind",
+    "records",
+    "nodes",
+    "edges",
+    "packet_id"
+  ],
+  "properties": {
+    "version": {
+      "const": "gd.cems.v1"
+    },
+    "scope_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_kind": {
+      "enum": [
+        "soc",
+        "lineage"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "version",
+              "event_id",
+              "timestamp",
+              "source",
+              "category",
+              "artifact_id",
+              "detectors",
+              "rule_id",
+              "severity",
+              "assessment",
+              "coverage",
+              "evidence_sha256",
+              "session_sha256",
+              "policy_sha256",
+              "observation_sha256",
+              "source_sequence",
+              "status",
+              "summary",
+              "recommended_action"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "const": "gd.soc.v1"
+              },
+              "event_id": {
+                "type": "string",
+                "pattern": "^gd:[0-9a-f]{64}$"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "source": {
+                "enum": [
+                  "scan",
+                  "reference-differential",
+                  "adapter-screen",
+                  "behavioral-sandbox",
+                  "causal-research",
+                  "guardian",
+                  "trust"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "report",
+                  "finding",
+                  "guardian",
+                  "trust"
+                ]
+              },
+              "artifact_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "detectors": {
+                "type": "array",
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "structure.v1",
+                    "lazarus.v1",
+                    "anomaly.v1",
+                    "differential.v1",
+                    "adapter.v1",
+                    "behavior.v1",
+                    "causal.v1",
+                    "activation.v1"
+                  ]
+                }
+              },
+              "rule_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "severity": {
+                "enum": [
+                  0,
+                  3,
+                  5,
+                  8
+                ]
+              },
+              "assessment": {
+                "enum": [
+                  null,
+                  "no_findings",
+                  "review_required",
+                  "quarantine_recommended",
+                  "incomplete"
+                ]
+              },
+              "coverage": {
+                "enum": [
+                  null,
+                  "complete",
+                  "partial"
+                ]
+              },
+              "evidence_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "session_sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "policy_sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_sequence": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "exclusiveMaximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z_]{1,64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "recommended_action": {
+                "const": "Review original local evidence."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "manifest_sha256",
+              "signer_keyid",
+              "trust_sha256",
+              "timestamp",
+              "model",
+              "generation",
+              "base",
+              "adapters"
+            ],
+            "properties": {
+              "manifest_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "signer_keyid": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "trust_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+              },
+              "model": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_sha256",
+                  "revision_sha256",
+                  "artifact_id"
+                ],
+                "properties": {
+                  "source_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "revision_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "artifact_id": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1,
+                "exclusiveMaximum": 9223372036854776000
+              },
+              "base": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "source_sha256",
+                      "revision_sha256",
+                      "artifact_id"
+                    ],
+                    "properties": {
+                      "source_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "revision_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "artifact_id": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "adapters": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source_sha256",
+                    "revision_sha256",
+                    "artifact_id"
+                  ],
+                  "properties": {
+                    "source_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "revision_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "artifact_id": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12000,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "ArtifactDigest"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "artifact_id"
+                ],
+                "properties": {
+                  "artifact_id": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "Evidence"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256"
+                ],
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "ModelRevision"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_sha256",
+                  "revision_sha256",
+                  "artifact_id"
+                ],
+                "properties": {
+                  "source_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "revision_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "artifact_id": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "AdapterRevision"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_sha256",
+                  "revision_sha256",
+                  "artifact_id"
+                ],
+                "properties": {
+                  "source_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "revision_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "artifact_id": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "PublisherKey"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "keyid"
+                ],
+                "properties": {
+                  "keyid": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "ManifestObservation"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "manifest_sha256",
+                  "trust_sha256",
+                  "generation",
+                  "signature_status"
+                ],
+                "properties": {
+                  "manifest_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "trust_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "exclusiveMaximum": 9223372036854776000
+                  },
+                  "signature_status": {
+                    "const": "producer_reports_verified"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "ScanRun"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source",
+                  "artifact_id",
+                  "assessment",
+                  "coverage",
+                  "detectors",
+                  "report_sha256"
+                ],
+                "properties": {
+                  "source": {
+                    "enum": [
+                      "scan",
+                      "reference-differential",
+                      "adapter-screen",
+                      "behavioral-sandbox",
+                      "causal-research"
+                    ]
+                  },
+                  "artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "assessment": {
+                    "enum": [
+                      "no_findings",
+                      "review_required",
+                      "quarantine_recommended",
+                      "incomplete"
+                    ]
+                  },
+                  "coverage": {
+                    "enum": [
+                      "complete",
+                      "partial"
+                    ]
+                  },
+                  "detectors": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "structure.v1",
+                        "lazarus.v1",
+                        "anomaly.v1",
+                        "differential.v1",
+                        "adapter.v1",
+                        "behavior.v1",
+                        "causal.v1",
+                        "activation.v1"
+                      ]
+                    }
+                  },
+                  "report_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "Finding"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "event_id",
+                  "rule_id",
+                  "severity",
+                  "observation_sha256"
+                ],
+                "properties": {
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^gd:[0-9a-f]{64}$"
+                  },
+                  "rule_id": {
+                    "type": "string",
+                    "pattern": "^GD-[A-Z0-9-]+$"
+                  },
+                  "severity": {
+                    "enum": [
+                      3,
+                      5,
+                      8
+                    ]
+                  },
+                  "observation_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "EventObservation"
+              },
+              "properties": {
+                "type": "object",
+                "required": [
+                  "version",
+                  "event_id",
+                  "timestamp",
+                  "source",
+                  "category",
+                  "artifact_id",
+                  "detectors",
+                  "rule_id",
+                  "severity",
+                  "assessment",
+                  "coverage",
+                  "evidence_sha256",
+                  "session_sha256",
+                  "policy_sha256",
+                  "observation_sha256",
+                  "source_sequence",
+                  "status",
+                  "summary",
+                  "recommended_action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "version": {
+                    "const": "gd.soc.v1"
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^gd:[0-9a-f]{64}$"
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "source": {
+                    "enum": [
+                      "scan",
+                      "reference-differential",
+                      "adapter-screen",
+                      "behavioral-sandbox",
+                      "causal-research",
+                      "guardian",
+                      "trust"
+                    ]
+                  },
+                  "category": {
+                    "enum": [
+                      "report",
+                      "finding",
+                      "guardian",
+                      "trust"
+                    ]
+                  },
+                  "artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "detectors": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "structure.v1",
+                        "lazarus.v1",
+                        "anomaly.v1",
+                        "differential.v1",
+                        "adapter.v1",
+                        "behavior.v1",
+                        "causal.v1",
+                        "activation.v1"
+                      ]
+                    }
+                  },
+                  "rule_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "severity": {
+                    "enum": [
+                      0,
+                      3,
+                      5,
+                      8
+                    ]
+                  },
+                  "assessment": {
+                    "enum": [
+                      null,
+                      "no_findings",
+                      "review_required",
+                      "quarantine_recommended",
+                      "incomplete"
+                    ]
+                  },
+                  "coverage": {
+                    "enum": [
+                      null,
+                      "complete",
+                      "partial"
+                    ]
+                  },
+                  "evidence_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "session_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "policy_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "observation_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "source_sequence": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "exclusiveMaximum": 9223372036854776000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z_]{1,64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "recommended_action": {
+                    "const": "Review original local evidence."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "PolicyDecision"
+              },
+              "properties": {
+                "type": "object",
+                "required": [
+                  "version",
+                  "event_id",
+                  "timestamp",
+                  "source",
+                  "category",
+                  "artifact_id",
+                  "detectors",
+                  "rule_id",
+                  "severity",
+                  "assessment",
+                  "coverage",
+                  "evidence_sha256",
+                  "session_sha256",
+                  "policy_sha256",
+                  "observation_sha256",
+                  "source_sequence",
+                  "status",
+                  "summary",
+                  "recommended_action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "version": {
+                    "const": "gd.soc.v1"
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^gd:[0-9a-f]{64}$"
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "source": {
+                    "enum": [
+                      "scan",
+                      "reference-differential",
+                      "adapter-screen",
+                      "behavioral-sandbox",
+                      "causal-research",
+                      "guardian",
+                      "trust"
+                    ]
+                  },
+                  "category": {
+                    "enum": [
+                      "report",
+                      "finding",
+                      "guardian",
+                      "trust"
+                    ]
+                  },
+                  "artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "detectors": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "structure.v1",
+                        "lazarus.v1",
+                        "anomaly.v1",
+                        "differential.v1",
+                        "adapter.v1",
+                        "behavior.v1",
+                        "causal.v1",
+                        "activation.v1"
+                      ]
+                    }
+                  },
+                  "rule_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "severity": {
+                    "enum": [
+                      0,
+                      3,
+                      5,
+                      8
+                    ]
+                  },
+                  "assessment": {
+                    "enum": [
+                      null,
+                      "no_findings",
+                      "review_required",
+                      "quarantine_recommended",
+                      "incomplete"
+                    ]
+                  },
+                  "coverage": {
+                    "enum": [
+                      null,
+                      "complete",
+                      "partial"
+                    ]
+                  },
+                  "evidence_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "session_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "policy_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "observation_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "source_sequence": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "exclusiveMaximum": 9223372036854776000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z_]{1,64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "recommended_action": {
+                    "const": "Review original local evidence."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "TrustObservation"
+              },
+              "properties": {
+                "type": "object",
+                "required": [
+                  "version",
+                  "event_id",
+                  "timestamp",
+                  "source",
+                  "category",
+                  "artifact_id",
+                  "detectors",
+                  "rule_id",
+                  "severity",
+                  "assessment",
+                  "coverage",
+                  "evidence_sha256",
+                  "session_sha256",
+                  "policy_sha256",
+                  "observation_sha256",
+                  "source_sequence",
+                  "status",
+                  "summary",
+                  "recommended_action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "version": {
+                    "const": "gd.soc.v1"
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^gd:[0-9a-f]{64}$"
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "source": {
+                    "enum": [
+                      "scan",
+                      "reference-differential",
+                      "adapter-screen",
+                      "behavioral-sandbox",
+                      "causal-research",
+                      "guardian",
+                      "trust"
+                    ]
+                  },
+                  "category": {
+                    "enum": [
+                      "report",
+                      "finding",
+                      "guardian",
+                      "trust"
+                    ]
+                  },
+                  "artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "detectors": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "structure.v1",
+                        "lazarus.v1",
+                        "anomaly.v1",
+                        "differential.v1",
+                        "adapter.v1",
+                        "behavior.v1",
+                        "causal.v1",
+                        "activation.v1"
+                      ]
+                    }
+                  },
+                  "rule_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "severity": {
+                    "enum": [
+                      0,
+                      3,
+                      5,
+                      8
+                    ]
+                  },
+                  "assessment": {
+                    "enum": [
+                      null,
+                      "no_findings",
+                      "review_required",
+                      "quarantine_recommended",
+                      "incomplete"
+                    ]
+                  },
+                  "coverage": {
+                    "enum": [
+                      null,
+                      "complete",
+                      "partial"
+                    ]
+                  },
+                  "evidence_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "session_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "policy_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "observation_sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "source_sequence": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "exclusiveMaximum": 9223372036854776000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z_]{1,64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "recommended_action": {
+                    "const": "Review original local evidence."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "AgentAction"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action_sha256",
+                  "mode"
+                ],
+                "properties": {
+                  "action_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "mode": {
+                    "const": "mock"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "Session"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "session_sha256"
+                ],
+                "properties": {
+                  "session_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "PolicyDigest"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256"
+                ],
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "properties"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^gn:[0-9a-f]{64}$"
+              },
+              "label": {
+                "const": "SignedDecisionDigest"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256"
+                ],
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to",
+          "type",
+          "evidence_sha256",
+          "timestamp",
+          "basis",
+          "confidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ge:[0-9a-f]{64}$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^gn:[0-9a-f]{64}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^gn:[0-9a-f]{64}$"
+          },
+          "type": {
+            "enum": [
+              "HAS_ARTIFACT",
+              "DERIVED_FROM",
+              "USES_ADAPTER",
+              "SCANNED",
+              "PRODUCED",
+              "SUPPORTED_BY",
+              "REPORTS_SIGNER",
+              "DESCRIBES",
+              "EVALUATED",
+              "OBSERVED_IN",
+              "REFERENCES_POLICY",
+              "CONCERNS_ARTIFACT",
+              "REFERENCES_DECISION"
+            ]
+          },
+          "evidence_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "basis": {
+            "enum": [
+              "structural",
+              "reported_observation",
+              "publisher_claim"
+            ]
+          },
+          "confidence": {
+            "const": "not_calibrated"
+          }
+        }
+      }
+    },
+    "packet_id": {
+      "type": "string",
+      "pattern": "^gp:[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "soc"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "records": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "required": [
+                "version",
+                "event_id",
+                "timestamp",
+                "source",
+                "category",
+                "artifact_id",
+                "detectors",
+                "rule_id",
+                "severity",
+                "assessment",
+                "coverage",
+                "evidence_sha256",
+                "session_sha256",
+                "policy_sha256",
+                "observation_sha256",
+                "source_sequence",
+                "status",
+                "summary",
+                "recommended_action"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "version": {
+                  "const": "gd.soc.v1"
+                },
+                "event_id": {
+                  "type": "string",
+                  "pattern": "^gd:[0-9a-f]{64}$"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "source": {
+                  "enum": [
+                    "scan",
+                    "reference-differential",
+                    "adapter-screen",
+                    "behavioral-sandbox",
+                    "causal-research",
+                    "guardian",
+                    "trust"
+                  ]
+                },
+                "category": {
+                  "enum": [
+                    "report",
+                    "finding",
+                    "guardian",
+                    "trust"
+                  ]
+                },
+                "artifact_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detectors": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "structure.v1",
+                      "lazarus.v1",
+                      "anomaly.v1",
+                      "differential.v1",
+                      "adapter.v1",
+                      "behavior.v1",
+                      "causal.v1",
+                      "activation.v1"
+                    ]
+                  }
+                },
+                "rule_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    0,
+                    3,
+                    5,
+                    8
+                  ]
+                },
+                "assessment": {
+                  "enum": [
+                    null,
+                    "no_findings",
+                    "review_required",
+                    "quarantine_recommended",
+                    "incomplete"
+                  ]
+                },
+                "coverage": {
+                  "enum": [
+                    null,
+                    "complete",
+                    "partial"
+                  ]
+                },
+                "evidence_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "session_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "policy_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observation_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source_sequence": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "exclusiveMaximum": 9223372036854776000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z_]{1,64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "recommended_action": {
+                  "const": "Review original local evidence."
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "records": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "manifest_sha256",
+                "signer_keyid",
+                "trust_sha256",
+                "timestamp",
+                "model",
+                "generation",
+                "base",
+                "adapters"
+              ],
+              "properties": {
+                "manifest_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "signer_keyid": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "trust_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "model": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source_sha256",
+                    "revision_sha256",
+                    "artifact_id"
+                  ],
+                  "properties": {
+                    "source_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "revision_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "artifact_id": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  }
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "exclusiveMaximum": 9223372036854776000
+                },
+                "base": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_sha256",
+                        "revision_sha256",
+                        "artifact_id"
+                      ],
+                      "properties": {
+                        "source_sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "revision_sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "artifact_id": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "adapters": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 64,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "source_sha256",
+                      "revision_sha256",
+                      "artifact_id"
+                    ],
+                    "properties": {
+                      "source_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "revision_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "artifact_id": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
