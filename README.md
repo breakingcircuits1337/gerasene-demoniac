@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver; PR #13 adds a pinned grouped static benchmark framework. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver; PR #13 adds a pinned grouped static benchmark framework; PR #14 adds an authenticated loopback-only evidence dashboard and local registry. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -41,6 +41,8 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Attestation and quarantine | Signed manifests and scoped decisions, persistent rollback checks and logical quarantine |
 | ARTEX-DEFENSE | Redacted versioned local event export and existing generic collector forwarder compatibility |
 | CEMS graph adapter | Versioned redacted graph exchange, signed publisher claims, transactional local reference receiver |
+| Independent benchmarks | Pinned grouped static evaluation, coverage and abstention metrics |
+| Local dashboard / registry | Authenticated read-only loopback views of explicitly imported evidence |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
 
@@ -174,6 +176,20 @@ gerasene-benchmark --manifest /private/gd-benchmark/manifest.json \
 ```
 
 For external data, independently preregister pins, labels, splits and a frozen threshold before test access. Reports include class-specific coverage, abstentions, confusion counts, covered-case AUROC and average precision, threshold operating point, descriptive intervals, grouped bootstrap and per-sample CPU resource measurements. Tier 0 is mathematical/engineering validation, not backdoor detection efficacy. See [benchmark protocol](docs/benchmarks.md).
+
+## Local security dashboard and registry
+
+Install the package on the trusted analyst host, then create a private registry directory:
+
+```sh
+mkdir -m 700 /private/gd-registry
+gerasene-dashboard init --registry /private/gd-registry/registry.sqlite
+gerasene-dashboard ingest --registry /private/gd-registry/registry.sqlite scan-report.json \
+  --kind report --stream-id "$STABLE_EXPORT_STREAM_ID" --observed-at "$REPORT_OBSERVED_UNIX_SECONDS"
+gerasene-dashboard serve --registry /private/gd-registry/registry.sqlite
+```
+
+Generate a strong unique access token with `python -c 'import secrets; print(secrets.token_hex(32))'`, enter it at the interactive hidden prompt and use username `analyst` and that token in the browser at `http://127.0.0.1:8765/`. Never expose this service remotely or proxy it. Browser views are authenticated and read-only; local CLI imports accept redacted SOC evidence, validated graph packets, benchmark reports and supported forensic reports. Historical evidence is not a current authorization or safety verdict. See [dashboard and registry](docs/dashboard.md).
 
 ## Exit codes
 

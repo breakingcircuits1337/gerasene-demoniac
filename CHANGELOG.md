@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 (local evidence dashboard and registry)
+
+Authenticated read-only loopback dashboard, immutable explicitly imported evidence registry, artifact/event inventory, forensic scalar summaries, Guardian and trust history, benchmark coverage and uncertainty, bounded graph relationship previews. No browser write/upload or execution endpoints; no new web framework or remote service.
+
 ## 0.13.0 (independent static benchmark framework)
 
 Pinned dataset and protocol manifests, disjoint family/lineage/transformation splits, evaluator-only labels, isolated static subprocess measurements, fixed-threshold and ranking metrics, abstention accounting, grouped uncertainty and deterministic Tier 0 generator. No real-backdoor efficacy or classifier training claim.

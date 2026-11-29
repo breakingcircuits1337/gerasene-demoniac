@@ -37,6 +37,7 @@ jobs:
           /tmp/gd-wheel/bin/pip install dist/*.whl
           /tmp/gd-wheel/bin/gerasene-demoniac --version
           /tmp/gd-wheel/bin/python -m gerasene_demoniac --help
+          /tmp/gd-wheel/bin/gerasene-dashboard --help
   sandbox-fixture:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
