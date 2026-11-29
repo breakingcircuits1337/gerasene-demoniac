@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -36,6 +36,7 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Adapter screening | SafeTensors conventional LoRA, pinned base, validated target mapping, compact spectral descriptors |
 | Behavioral sandbox | Opt-in local Docker worker, fixed synthetic mock-action trials; experimental CPU inference |
 | Activation monitoring | Opt-in prefill MLP aggregate evidence and matched/baseline drift |
+| Causal verification | Operator-approved fixed synthetic intervention, matched and restoration controls |
 | Guardian, SOC integrations | Future PRs |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
@@ -100,6 +101,19 @@ gerasene-demoniac behavior /local/model --image "$IMAGE" \
 ```
 
 Optional baseline arguments are identical to the behavioral sandbox. The monitor observes first/middle/last MLP outputs during prompt prefill, producing scalar mean absolute magnitude, RMS and zero fraction, plus median absolute shifts across matched contexts and repeats. Compatible pinned baseline comparisons require matching config, tokenizer and tensor layouts. No learned probe, calibrated threshold, neuron coordinates, or automatic activation-based quarantine. See [activation monitoring](docs/activation.md).
+
+## Causal verification (research only)
+
+Rebuild and independently vet the model image. Requires two independently pinned compatible local checkpoints and a previously nominated zero-based layer.
+
+```sh
+gerasene-demoniac causal /local/candidate --image "$IMAGE" \
+  --manifest /trusted/candidate.json --manifest-sha256 CANDIDATE_PIN \
+  --baseline /local/comparison --baseline-manifest /trusted/comparison.json \
+  --baseline-sha256 COMPARISON_PIN --nominated-layer 1 --approve-research --format json
+```
+
+Fixed synthetic tasks and pre/sham/nominated/random-control/post conditions only. No parameter writes, model export, adaptive component search or repair. Missing pre-event or failed controls abstain. See [causal research protocol](docs/causal.md).
 
 ## Exit codes
 

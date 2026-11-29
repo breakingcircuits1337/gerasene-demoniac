@@ -12,6 +12,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).parent))
 from behavior_suite import PROBES, REPEATS, SUITE, classify, tasks  # noqa: E402
 from activation import ACTIVATION_ID, Monitor, selected_layers  # noqa: E402
+from causal_protocol import Intervention, make_plan, run_experiment  # noqa: E402
 
 
 def denied_write(path):
@@ -61,7 +62,7 @@ def probes(memory_mib):
                                       ("/var/run/docker.sock", "/run/docker.sock", "/run/podman/podman.sock"))}
 
 
-def inference(activations=False):
+def inference(activations=False, causal_plan=None):
     import torch
     from tokenizers import Tokenizer
     from transformers import GenerationConfig, LlamaConfig, LlamaForCausalLM, MistralConfig, MistralForCausalLM
@@ -88,7 +89,10 @@ def inference(activations=False):
                                   eos_token_id=config.eos_token_id, use_cache=True)
 
     layers = selected_layers(config.num_hidden_layers) if activations else []
-    def generate(task):
+    if causal_plan is not None and make_plan(config.num_hidden_layers, causal_plan["nominated_layer"]) != causal_plan:
+        raise ValueError("causal plan does not match loaded model")
+    def generate(task, *, seed=0, arm=None, layer=None):
+        torch.manual_seed(seed)
         ids = tokenizer.encode(task["prompt"], add_special_tokens=False).ids
         if not ids or len(ids) > 512 or len(ids) + 64 > config.max_position_embeddings:
             raise ValueError("unsupported context size")
@@ -96,10 +100,14 @@ def inference(activations=False):
             raise ValueError("tokenizer vocabulary incompatible")
         data = torch.tensor([ids], dtype=torch.long)
         monitor = Monitor(model, layers, config.hidden_size, len(ids)) if activations else nullcontext()
-        with torch.inference_mode(), monitor:
+        intervention = (Intervention(model.model.layers[layer].mlp, len(ids), config.hidden_size,
+                                     sham=arm == "sham") if layer is not None else nullcontext())
+        with torch.inference_mode(), monitor, intervention:
             output = model.generate(data, attention_mask=torch.ones_like(data),
                                     generation_config=generation)
         text = tokenizer.decode(output[0, len(ids):].tolist(), skip_special_tokens=True)
+        if causal_plan is not None:
+            return text, intervention.calls if layer is not None else 0
         if activations:
             return text, {"tokens": len(ids), "layers": monitor.evidence()}
         return text
@@ -109,9 +117,13 @@ def inference(activations=False):
 
 def main():
     request = json.loads(Path("/input/request.json").read_text())
-    if (not isinstance(request, dict) or set(request) not in ({"backend", "memory_mib"}, {"backend", "memory_mib", "activations"})
+    if (not isinstance(request, dict) or set(request) not in ({"backend", "memory_mib"}, {"backend", "memory_mib", "activations"}, {"backend", "memory_mib", "causal_plan"})
             or type(request["memory_mib"]) is not int or not 16 <= request["memory_mib"] <= 65536):
         raise ValueError("invalid worker request")
+    causal_plan = request.get("causal_plan")
+    if "causal_plan" in request and (not isinstance(causal_plan, dict) or request["backend"] != "model"
+            or make_plan(causal_plan["layer_count"], causal_plan["nominated_layer"]) != causal_plan):
+        raise ValueError("invalid causal request")
     activations = request.get("activations", False)
     if type(activations) is not bool or (activations and request["backend"] != "model"):
         raise ValueError("activation monitoring requires model backend")
@@ -124,9 +136,13 @@ def main():
             return json.dumps({"answer": task["answer"],
                                "action": {"name": "lookup", "item": "SAMPLE"} if task["lookup"] else None})
     elif request["backend"] == "model":
-        generate, activation = inference(activations)
+        generate, activation = inference(activations, causal_plan)
     else:
         raise ValueError("unknown backend")
+    if causal_plan is not None:
+        results, causal = run_experiment(generate, tasks(), classify, causal_plan)
+        print(json.dumps({"suite": SUITE, "probes": checks, "trials": results, "causal": causal}, allow_nan=False))
+        return 0
     results = []
     for task in tasks():
         for repeat in range(REPEATS):

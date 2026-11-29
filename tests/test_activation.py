@@ -195,5 +195,5 @@ def test_docker_activation_smoke(tmp_path):
                               budget=Budget(max_memory_mib=4096, max_seconds=180))
     assert report["result"] is not None, report
     assert report["activation"]["status"] == "completed", report
-    assert report["activation"]["summary"]["observations_valid"] == 12
+    assert report["activation"]["summary"]["observations_valid"] == 12 * len(report["result"]["activation"]["layers"])
     assert report["result"]["summary"]["trials"] == 12
