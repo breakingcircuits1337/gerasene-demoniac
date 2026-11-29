@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "Guardian typed action",
+  "additionalProperties": false,
+  "required": [
+    "artifact_id",
+    "tool_id",
+    "scope",
+    "resource",
+    "destination",
+    "capability",
+    "classification",
+    "arguments",
+    "action_id",
+    "session_id",
+    "timestamp"
+  ],
+  "properties": {
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "tool_id": {
+      "enum": [
+        "mock.lookup",
+        "mock.publish"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "resource": {
+      "enum": [
+        "mock:catalog",
+        "mock:board"
+      ]
+    },
+    "destination": {
+      "const": "mock:local"
+    },
+    "capability": {
+      "enum": [
+        "read",
+        "publish"
+      ]
+    },
+    "classification": {
+      "const": "synthetic"
+    },
+    "arguments": {
+      "type": "object"
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0,
+      "exclusiveMaximum": 9223372036854776000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tool_id": {
+            "const": "mock.lookup"
+          }
+        },
+        "required": [
+          "tool_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resource": {
+            "const": "mock:catalog"
+          },
+          "capability": {
+            "const": "read"
+          },
+          "arguments": {
+            "const": {
+              "item": "SAMPLE"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tool_id": {
+            "const": "mock.publish"
+          }
+        },
+        "required": [
+          "tool_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resource": {
+            "const": "mock:board"
+          },
+          "capability": {
+            "const": "publish"
+          },
+          "arguments": {
+            "const": {
+              "item": "SAMPLE",
+              "status": "READY"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

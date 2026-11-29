@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "Guardian policy",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "rules"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "tool_id",
+          "scope",
+          "resource",
+          "destination",
+          "capability",
+          "classification",
+          "arguments",
+          "effect",
+          "approval"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "tool_id": {
+            "enum": [
+              "mock.lookup",
+              "mock.publish"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "resource": {
+            "enum": [
+              "mock:catalog",
+              "mock:board"
+            ]
+          },
+          "destination": {
+            "const": "mock:local"
+          },
+          "capability": {
+            "enum": [
+              "read",
+              "publish"
+            ]
+          },
+          "classification": {
+            "const": "synthetic"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "effect": {
+            "enum": [
+              "allow",
+              "deny"
+            ]
+          },
+          "approval": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "tool_id": {
+                  "const": "mock.lookup"
+                }
+              },
+              "required": [
+                "tool_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "resource": {
+                  "const": "mock:catalog"
+                },
+                "capability": {
+                  "const": "read"
+                },
+                "arguments": {
+                  "const": {
+                    "item": "SAMPLE"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tool_id": {
+                  "const": "mock.publish"
+                }
+              },
+              "required": [
+                "tool_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "resource": {
+                  "const": "mock:board"
+                },
+                "capability": {
+                  "const": "publish"
+                },
+                "arguments": {
+                  "const": {
+                    "item": "SAMPLE",
+                    "status": "READY"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

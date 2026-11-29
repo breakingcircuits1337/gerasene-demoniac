@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "Redacted Guardian event",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "timestamp",
+    "kind",
+    "reason",
+    "action_sha256",
+    "session_sha256",
+    "policy_sha256"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "enum": [
+        "approval_denied",
+        "approval_issued",
+        "denied",
+        "authorized",
+        "failed",
+        "executed"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "invalid_action",
+        "session_binding",
+        "stale_action",
+        "explicit_deny",
+        "no_allow_rule",
+        "human_approval_required",
+        "policy_allow",
+        "replay",
+        "approval_not_required",
+        "invalid_approval",
+        "bound_approval",
+        "unexpected_approval",
+        "executor_failed",
+        "mock_completed",
+        "authorization_expired"
+      ]
+    },
+    "action_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "session_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

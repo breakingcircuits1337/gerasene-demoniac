@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 (mock-only Runtime Guardian)
+
+Independent typed action authorization, exact deny-before-allow policy, trusted session/model binding, short-lived one-use approvals, durable transactional replay ledger, redacted security events and synthetic demo. No real tool execution.
+
 ## 0.8.0 (causal research)
 
 Operator-approved fixed synthetic paired experiments, independently pinned comparison model, transient whole-layer prefill perturbation, sham/random/restoration controls and explicit inconclusive outcomes. No stored weight modification.
