@@ -14,15 +14,21 @@ def verify(requirements, result):
         expected[name_key(name)]=version
     rows=result["dependencies"]
     actual={}
+    findings=[]
     for row in rows:
         name=name_key(row["name"])
         if name in actual or "skip_reason" in row or "version" not in row or not isinstance(row.get("vulns"),list):
             raise ValueError("missing, skipped or duplicate audit coverage")
-        if row["vulns"]:
-            raise ValueError("known dependency vulnerabilities require review and remediation")
+        for vuln in row["vulns"]:
+            findings.append({"name":name,"version":row["version"],"id":vuln["id"],
+                             "fix_versions":vuln.get("fix_versions",[])})
         actual[name]=row["version"]
     if actual!=expected:
         raise ValueError("audit inventory does not match installed dependency pins")
+    if findings:
+        # JSON escapes line breaks/control characters from advisory metadata.
+        print("Known vulnerabilities: "+json.dumps(findings,ensure_ascii=True,sort_keys=True))
+        raise ValueError("known dependency vulnerabilities require review and remediation")
 
 
 def main():

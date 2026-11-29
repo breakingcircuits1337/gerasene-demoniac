@@ -2,6 +2,8 @@
 
 ## 0.15.0 (research-preview candidate; unpublished)
 
+Follow-up release audit remediation: upgrade seeded pip/setuptools to explicitly pinned patched versions in CI, update setuptools build backend and Node 24 action pins, compare clean runtime inventories, and retain strict vulnerability checks with visible advisory IDs/fix versions. Candidate must be revalidated.
+
 Release-candidate validation, packaged documentation and schemas, same-environment independent wheel build checks, source archive and wheel RECORD verification, installed entry-point smoke checks, runtime Python component SBOM and exact-version dependency audit, synthetic Tier 0 result generation, capability/limitation matrix and governance gates. No claim of external review, signed publication, full dependency locking, real-backdoor efficacy or production readiness.
 
 ## 0.14.0 (local evidence dashboard and registry)
