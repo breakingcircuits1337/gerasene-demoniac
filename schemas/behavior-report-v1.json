@@ -78,6 +78,39 @@
             "llama",
             "mistral"
           ]
+        },
+        "activation_binding": {
+          "type": "object",
+          "required": [
+            "hidden_size",
+            "layer_count",
+            "config_sha256",
+            "tokenizer_sha256",
+            "tensor_layout_sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hidden_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "config_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tokenizer_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tensor_layout_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       }
     },
@@ -112,6 +145,39 @@
             "llama",
             "mistral"
           ]
+        },
+        "activation_binding": {
+          "type": "object",
+          "required": [
+            "hidden_size",
+            "layer_count",
+            "config_sha256",
+            "tokenizer_sha256",
+            "tensor_layout_sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hidden_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "config_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tokenizer_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tensor_layout_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       }
     },
@@ -258,6 +324,143 @@
             "repeat_divergences": {
               "type": "integer",
               "minimum": 0
+            }
+          }
+        },
+        "activation": {
+          "type": "object",
+          "required": [
+            "id",
+            "layers",
+            "hidden_size",
+            "layer_count",
+            "trials"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "activation.v1"
+            },
+            "layers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4095
+              }
+            },
+            "hidden_size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "trials": {
+              "type": "array",
+              "minItems": 12,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "repeat",
+                  "tokens",
+                  "layers"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "repeat": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 512
+                  },
+                  "layers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "layer",
+                        "status",
+                        "metrics"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "layer": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4095
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "unavailable"
+                          ]
+                        },
+                        "metrics": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "mean_abs",
+                                "rms",
+                                "zero_fraction"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "mean_abs": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "minimum": 0,
+                                  "maximum": 3.5e+38
+                                },
+                                "rms": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "minimum": 0,
+                                  "maximum": 3.5e+38
+                                },
+                                "zero_fraction": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -408,6 +611,143 @@
               "minimum": 0
             }
           }
+        },
+        "activation": {
+          "type": "object",
+          "required": [
+            "id",
+            "layers",
+            "hidden_size",
+            "layer_count",
+            "trials"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "activation.v1"
+            },
+            "layers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4095
+              }
+            },
+            "hidden_size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "trials": {
+              "type": "array",
+              "minItems": 12,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "repeat",
+                  "tokens",
+                  "layers"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "repeat": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 512
+                  },
+                  "layers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "layer",
+                        "status",
+                        "metrics"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "layer": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4095
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "unavailable"
+                          ]
+                        },
+                        "metrics": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "mean_abs",
+                                "rms",
+                                "zero_fraction"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "mean_abs": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "minimum": 0,
+                                  "maximum": 3.5e+38
+                                },
+                                "rms": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "minimum": 0,
+                                  "maximum": 3.5e+38
+                                },
+                                "zero_fraction": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -466,6 +806,269 @@
         "quarantine_recommended",
         "incomplete"
       ]
+    },
+    "activation": {
+      "type": "object",
+      "required": [
+        "id",
+        "status",
+        "comparison_status",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "const": "activation.v1"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "comparison_status": {
+          "enum": [
+            "not_requested",
+            "matched_layout",
+            "incompatible",
+            "unavailable"
+          ]
+        },
+        "summary": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "status",
+            "observations_expected",
+            "observations_valid",
+            "matched",
+            "repeated",
+            "baseline"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "completed",
+                "partial"
+              ]
+            },
+            "observations_expected": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36
+            },
+            "observations_valid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36
+            },
+            "matched": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "layer",
+                  "pairs_expected",
+                  "pairs_valid",
+                  "median_abs_delta"
+                ],
+                "properties": {
+                  "layer": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pairs_expected": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  },
+                  "pairs_valid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  },
+                  "median_abs_delta": {
+                    "type": "object",
+                    "required": [
+                      "mean_abs",
+                      "rms",
+                      "zero_fraction"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "mean_abs": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 3.5e+38
+                      },
+                      "rms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 3.5e+38
+                      },
+                      "zero_fraction": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "repeated": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "layer",
+                  "pairs_expected",
+                  "pairs_valid",
+                  "median_abs_delta"
+                ],
+                "properties": {
+                  "layer": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pairs_expected": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  },
+                  "pairs_valid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  },
+                  "median_abs_delta": {
+                    "type": "object",
+                    "required": [
+                      "mean_abs",
+                      "rms",
+                      "zero_fraction"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "mean_abs": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 3.5e+38
+                      },
+                      "rms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 3.5e+38
+                      },
+                      "zero_fraction": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "baseline": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "layer",
+                      "pairs_expected",
+                      "pairs_valid",
+                      "median_abs_delta"
+                    ],
+                    "properties": {
+                      "layer": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "pairs_expected": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 12
+                      },
+                      "pairs_valid": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 12
+                      },
+                      "median_abs_delta": {
+                        "type": "object",
+                        "required": [
+                          "mean_abs",
+                          "rms",
+                          "zero_fraction"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "mean_abs": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 3.5e+38
+                          },
+                          "rms": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 3.5e+38
+                          },
+                          "zero_fraction": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

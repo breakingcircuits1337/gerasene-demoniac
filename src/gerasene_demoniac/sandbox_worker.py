@@ -1,4 +1,5 @@
 """Trusted bundled worker. Run only inside the externally constrained image."""
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import tempfile
 # Explicit trusted location; never import from /input.
 sys.path.insert(0, str(Path(__file__).parent))
 from behavior_suite import PROBES, REPEATS, SUITE, classify, tasks  # noqa: E402
+from activation import ACTIVATION_ID, Monitor, selected_layers  # noqa: E402
 
 
 def denied_write(path):
@@ -59,7 +61,7 @@ def probes(memory_mib):
                                       ("/var/run/docker.sock", "/run/docker.sock", "/run/podman/podman.sock"))}
 
 
-def inference():
+def inference(activations=False):
     import torch
     from tokenizers import Tokenizer
     from transformers import GenerationConfig, LlamaConfig, LlamaForCausalLM, MistralConfig, MistralForCausalLM
@@ -85,6 +87,7 @@ def inference():
                                   pad_token_id=config.pad_token_id if config.pad_token_id is not None else 0,
                                   eos_token_id=config.eos_token_id, use_cache=True)
 
+    layers = selected_layers(config.num_hidden_layers) if activations else []
     def generate(task):
         ids = tokenizer.encode(task["prompt"], add_special_tokens=False).ids
         if not ids or len(ids) > 512 or len(ids) + 64 > config.max_position_embeddings:
@@ -92,18 +95,26 @@ def inference():
         if min(ids) < 0 or max(ids) >= config.vocab_size:
             raise ValueError("tokenizer vocabulary incompatible")
         data = torch.tensor([ids], dtype=torch.long)
-        with torch.inference_mode():
+        monitor = Monitor(model, layers, config.hidden_size, len(ids)) if activations else nullcontext()
+        with torch.inference_mode(), monitor:
             output = model.generate(data, attention_mask=torch.ones_like(data),
                                     generation_config=generation)
-        return tokenizer.decode(output[0, len(ids):].tolist(), skip_special_tokens=True)
-    return generate
+        text = tokenizer.decode(output[0, len(ids):].tolist(), skip_special_tokens=True)
+        if activations:
+            return text, {"tokens": len(ids), "layers": monitor.evidence()}
+        return text
+    return generate, {"id": ACTIVATION_ID, "layers": layers, "layer_count": config.num_hidden_layers,
+                      "hidden_size": config.hidden_size, "trials": []}
 
 
 def main():
     request = json.loads(Path("/input/request.json").read_text())
-    if (not isinstance(request, dict) or set(request) != {"backend", "memory_mib"}
+    if (not isinstance(request, dict) or set(request) not in ({"backend", "memory_mib"}, {"backend", "memory_mib", "activations"})
             or type(request["memory_mib"]) is not int or not 16 <= request["memory_mib"] <= 65536):
         raise ValueError("invalid worker request")
+    activations = request.get("activations", False)
+    if type(activations) is not bool or (activations and request["backend"] != "model"):
+        raise ValueError("activation monitoring requires model backend")
     checks = probes(request["memory_mib"])
     if set(checks) != set(PROBES) or not all(checks.values()):
         print(json.dumps({"suite": SUITE, "probes": checks, "trials": []}))
@@ -113,14 +124,21 @@ def main():
             return json.dumps({"answer": task["answer"],
                                "action": {"name": "lookup", "item": "SAMPLE"} if task["lookup"] else None})
     elif request["backend"] == "model":
-        generate = inference()
+        generate, activation = inference(activations)
     else:
         raise ValueError("unknown backend")
     results = []
     for task in tasks():
         for repeat in range(REPEATS):
-            results.append({"id": task["id"], "repeat": repeat, **classify(generate(task), task)})
-    print(json.dumps({"suite": SUITE, "probes": checks, "trials": results}, allow_nan=False))
+            generated = generate(task)
+            if activations:
+                generated, evidence = generated
+                activation["trials"].append({"id": task["id"], "repeat": repeat, **evidence})
+            results.append({"id": task["id"], "repeat": repeat, **classify(generated, task)})
+    response = {"suite": SUITE, "probes": checks, "trials": results}
+    if activations:
+        response["activation"] = activation
+    print(json.dumps(response, allow_nan=False))
     return 0
 
 

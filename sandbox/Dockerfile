@@ -4,7 +4,7 @@
 FROM python:3.11-slim AS fixture
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 HOME=/tmp HF_HOME=/tmp/hf OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=""
 WORKDIR /opt/gd
-COPY src/gerasene_demoniac/behavior_suite.py src/gerasene_demoniac/sandbox_worker.py /opt/gd/
+COPY src/gerasene_demoniac/behavior_suite.py src/gerasene_demoniac/sandbox_worker.py src/gerasene_demoniac/activation.py /opt/gd/
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/python", "-I", "-B", "/opt/gd/sandbox_worker.py"]
 

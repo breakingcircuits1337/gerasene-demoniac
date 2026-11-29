@@ -27,4 +27,4 @@ jobs:
         run: |
           export GD_MODEL_IMAGE="$(docker image inspect gd-model --format '{{.Id}}')"
           export GD_TINY_MODEL="$RUNNER_TEMP/gd-tiny"
-          pytest -q tests/test_sandbox.py -k docker_model_smoke
+          pytest -q tests/test_sandbox.py tests/test_activation.py -k 'docker_model_smoke or docker_activation_smoke'
