@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 (causal research)
+
+Operator-approved fixed synthetic paired experiments, independently pinned comparison model, transient whole-layer prefill perturbation, sham/random/restoration controls and explicit inconclusive outcomes. No stored weight modification.
+
 ## 0.7.0 (experimental activation monitoring)
 
 Opt-in bounded prompt-prefill MLP hooks in isolated CPU inference, aggregate-only trial evidence, matched/repeat and compatible baseline drift summaries, layout binding and explicit abstention.

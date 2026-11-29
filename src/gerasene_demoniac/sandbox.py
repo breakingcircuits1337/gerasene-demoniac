@@ -14,7 +14,8 @@ import uuid
 from . import __version__
 from .activation import ACTIVATION_ID, MAX_HIDDEN, comparisons, selected_layers, validate_activation
 from .architectures import dense_layout
-from .artifacts import UnsafeArtifact, UnsupportedArtifact, intake, inventory, open_artifact, strict_json
+from .causal_protocol import ARMS, make_plan
+from .artifacts import FLOAT_FORMATS, UnsafeArtifact, UnsupportedArtifact, intake, inventory, open_artifact, strict_json
 from .behavior_suite import PROBES, REPEATS, SUITE, summarize, tasks
 from .config import Budget, LimitError, Meter
 from .core import assess, canonical, finding
@@ -136,12 +137,14 @@ def bounded_start(prefix, name, deadline):
             proc.stdout.close()
 
 
-def validate_worker(raw, *, activations=False):
+def validate_worker(raw, *, activations=False, causal_plan=None):
     try:
         obj = strict_json(raw)
     except UnsafeArtifact as exc:
         raise SandboxError("invalid worker JSON") from exc
     fields = {"suite", "probes", "trials"} | ({"activation"} if activations else set())
+    if causal_plan is not None:
+        fields.add("causal")
     if (not isinstance(obj, dict) or set(obj) != fields
             or obj["suite"] != SUITE or not isinstance(obj["probes"], dict)
             or set(obj["probes"]) != set(PROBES) or not all(v is True for v in obj["probes"].values())):
@@ -175,6 +178,27 @@ def validate_worker(raw, *, activations=False):
             result["activation"] = validate_activation(obj["activation"], expected)
         except (ValueError, TypeError, KeyError, OverflowError) as exc:
             raise SandboxError("invalid activation evidence") from exc
+    if causal_plan is not None:
+        try:
+            evidence = obj["causal"]
+            if (not isinstance(evidence, dict) or set(evidence) != {"plan", "arms"}
+                    or canonical(evidence["plan"]) != canonical(causal_plan)
+                    or not isinstance(evidence["arms"], dict) or set(evidence["arms"]) != set(ARMS)):
+                raise ValueError("invalid causal plan")
+            arms = {}
+            for arm in ARMS:
+                arm_rows = evidence["arms"][arm]
+                if not isinstance(arm_rows, list) or len(arm_rows) != len(expected):
+                    raise ValueError("incomplete causal arm")
+                clean = []
+                for row in arm_rows:
+                    if not isinstance(row, dict) or type(row.get("hook_calls")) is not int or row["hook_calls"] != (0 if arm == "post" else 1):
+                        raise ValueError("invalid hook count")
+                    clean.append({k: v for k, v in row.items() if k != "hook_calls"})
+                arms[arm] = validate_worker(canonical({"suite": SUITE, "probes": obj["probes"], "trials": clean}))
+            result["causal"] = {"plan": causal_plan, "arms": arms}
+        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+            raise SandboxError("invalid causal evidence") from exc
     return result
 
 
@@ -192,7 +216,8 @@ def run_container(image, stage, meter, socket_path):
         if state["Running"] or state["ExitCode"] != 0 or state["OOMKilled"]:
             raise SandboxError("worker did not exit successfully")
         request = json.loads((stage / "request.json").read_text())
-        return validate_worker(raw, activations=request.get("activations", False))
+        return validate_worker(raw, activations=request.get("activations", False),
+                               causal_plan=request.get("causal_plan"))
     finally:
         # A failed cleanup is a failed run, even if the worker returned valid data.
         try:
@@ -201,7 +226,7 @@ def run_container(image, stage, meter, socket_path):
             raise SandboxError("container cleanup unconfirmed; inspect local daemon before reuse") from exc
 
 
-def stage_model(path, manifest, pin, stage, meter):
+def stage_model(path, manifest, pin, stage, meter, *, causal_layer=None):
     if within(manifest, path):
         raise ValueError("manifest must be external to checkpoint")
     obj, expected = verify_manifest(manifest, pin, meter)
@@ -222,6 +247,22 @@ def stage_model(path, manifest, pin, stage, meter):
         layout = dense_layout(config, {k: v[2] for k, v in specs.items()})
         if any(key in config for key in ("quantization_config", "auto_map", "custom_pipelines")):
             raise UnsupportedArtifact("custom or quantized model configuration")
+        if causal_layer is not None:
+            try:
+                make_plan(layout.layer + 1, causal_layer)
+            except ValueError as exc:
+                raise UnsupportedArtifact(str(exc)) from exc
+            if layout.hidden > MAX_HIDDEN:
+                raise UnsupportedArtifact("causal hidden dimension exceeds supported bounds")
+            for layer in range(layout.layer + 1):
+                for role in ("gate_proj", "up_proj", "down_proj"):
+                    name = f"model.layers.{layer}.mlp.{role}"
+                    shape = ([layout.hidden, layout.intermediate] if role == "down_proj" else
+                             [layout.intermediate, layout.hidden])
+                    loc = specs.get(name + ".weight")
+                    if (loc is None or loc[2]["shape"] != shape or loc[2]["dtype"] not in FLOAT_FORMATS
+                            or name + ".bias" in specs):
+                        raise UnsupportedArtifact("causal layer mapping incompatible")
         # Copy only allowed regular files from checked descriptors; do not mount the
         # operator checkpoint tree, metadata extras, symlinks or host credentials.
         model_dir = stage / "model"

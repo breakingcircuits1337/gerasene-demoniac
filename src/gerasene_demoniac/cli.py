@@ -44,9 +44,19 @@ def main(argv=None):
     parser = Parser(prog="gerasene-demoniac")
     parser.add_argument("--version", action="version", version=__version__)
     subs = parser.add_subparsers(dest="command", required=True)
-    for command in ("inspect", "scan", "compare", "adapter", "behavior"):
+    for command in ("inspect", "scan", "compare", "adapter", "behavior", "causal"):
         sub = subs.add_parser(command)
         sub.add_argument("path")
+        if command == "causal":
+            sub.add_argument("--image", required=True)
+            sub.add_argument("--manifest", required=True)
+            sub.add_argument("--manifest-sha256", required=True)
+            sub.add_argument("--baseline", required=True)
+            sub.add_argument("--baseline-manifest", required=True)
+            sub.add_argument("--baseline-sha256", required=True)
+            sub.add_argument("--nominated-layer", type=int, required=True)
+            sub.add_argument("--approve-research", action="store_true")
+            sub.add_argument("--docker-socket", default="/var/run/docker.sock")
         if command == "behavior":
             sub.add_argument("--backend", choices=("model", "fixture"), default="model")
             sub.add_argument("--activations", action="store_true", help="bounded prefill MLP summaries")
@@ -107,6 +117,14 @@ def main(argv=None):
             protected = (args.base, args.base_manifest)
             report = screen(args.path, args.base, args.base_manifest,
                             args.manifest_sha256, budget=budget)
+        elif args.command == "causal":
+            from .causal import evaluate_causal
+            protected = (args.manifest, args.baseline, args.baseline_manifest)
+            report = evaluate_causal(args.path, args.image, manifest=args.manifest,
+                                     pin=args.manifest_sha256, baseline=args.baseline,
+                                     baseline_manifest=args.baseline_manifest, baseline_pin=args.baseline_sha256,
+                                     nominated_layer=args.nominated_layer, approve_research=args.approve_research,
+                                     socket_path=args.docker_socket, budget=budget)
         elif args.command == "behavior":
             from .sandbox import evaluate
             protected = tuple(p for p in (args.manifest, args.baseline, args.baseline_manifest) if p)
@@ -140,6 +158,10 @@ def main(argv=None):
                 print(f"Targets analyzed: {report['coverage']['targets_analyzed']}")
                 for target in report["targets"]:
                     print(json.dumps(target, ensure_ascii=True, allow_nan=False))
+            if args.command == "causal":
+                print(f"Experiment: {report['experiment_status']}")
+                if report["paired"]:
+                    print(json.dumps(report["paired"], ensure_ascii=True, allow_nan=False))
             if args.command == "behavior" and report["result"]:
                 print(json.dumps(report["result"]["summary"], ensure_ascii=True, allow_nan=False))
             if report.get("activation"):

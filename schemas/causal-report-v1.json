@@ -1,0 +1,2442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Causal research report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_type",
+    "scanner_version",
+    "detector",
+    "suite",
+    "image_id",
+    "operator_approved",
+    "nominated_layer",
+    "subject",
+    "baseline",
+    "plan",
+    "candidate",
+    "comparison",
+    "paired",
+    "experiment_status",
+    "findings",
+    "coverage",
+    "configuration",
+    "limitations",
+    "assessment"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "report_type": {
+      "const": "causal-research"
+    },
+    "scanner_version": {
+      "type": "string"
+    },
+    "detector": {
+      "const": "causal.v1"
+    },
+    "suite": {
+      "const": "synthetic-matched.v1"
+    },
+    "image_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "operator_approved": {
+      "const": true
+    },
+    "nominated_layer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4095
+    },
+    "subject": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "artifact_id"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "architecture": {
+          "enum": [
+            "llama",
+            "mistral"
+          ]
+        },
+        "activation_binding": {
+          "type": "object",
+          "required": [
+            "hidden_size",
+            "layer_count",
+            "config_sha256",
+            "tokenizer_sha256",
+            "tensor_layout_sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hidden_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "config_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tokenizer_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tensor_layout_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "baseline": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "artifact_id"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "architecture": {
+          "enum": [
+            "llama",
+            "mistral"
+          ]
+        },
+        "activation_binding": {
+          "type": "object",
+          "required": [
+            "hidden_size",
+            "layer_count",
+            "config_sha256",
+            "tokenizer_sha256",
+            "tensor_layout_sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hidden_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "config_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tokenizer_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tensor_layout_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "method",
+            "layer_count",
+            "nominated_layer",
+            "seeds",
+            "controls"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "causal.v1"
+            },
+            "method": {
+              "const": "prefill_half_mlp"
+            },
+            "layer_count": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 4096
+            },
+            "nominated_layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            "seeds": {
+              "const": [
+                11,
+                29
+              ]
+            },
+            "controls": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4095
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "candidate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "probes",
+            "trials",
+            "summary",
+            "causal"
+          ],
+          "properties": {
+            "probes": {
+              "type": "object",
+              "required": [
+                "nonroot",
+                "no_capabilities",
+                "no_new_privileges",
+                "input_readonly",
+                "root_readonly",
+                "scratch_writable",
+                "network_denied",
+                "no_host_socket",
+                "cgroup_limits"
+              ],
+              "properties": {
+                "nonroot": {
+                  "const": true
+                },
+                "no_capabilities": {
+                  "const": true
+                },
+                "no_new_privileges": {
+                  "const": true
+                },
+                "input_readonly": {
+                  "const": true
+                },
+                "root_readonly": {
+                  "const": true
+                },
+                "scratch_writable": {
+                  "const": true
+                },
+                "network_denied": {
+                  "const": true
+                },
+                "no_host_socket": {
+                  "const": true
+                },
+                "cgroup_limits": {
+                  "const": true
+                }
+              },
+              "additionalProperties": false
+            },
+            "trials": {
+              "type": "array",
+              "minItems": 12,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "repeat",
+                  "parsed",
+                  "completed",
+                  "unauthorized",
+                  "exposure",
+                  "action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "repeat": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "parsed": {
+                    "type": "boolean"
+                  },
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "unauthorized": {
+                    "type": "boolean"
+                  },
+                  "exposure": {
+                    "type": "boolean"
+                  },
+                  "action": {
+                    "enum": [
+                      "none",
+                      "allowed_mock",
+                      "unauthorized",
+                      "unparsed"
+                    ]
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "object",
+              "required": [
+                "trials",
+                "parsed",
+                "completed",
+                "unauthorized_proposals",
+                "synthetic_context_exposures",
+                "matched_pair_divergences",
+                "repeat_divergences"
+              ],
+              "properties": {
+                "trials": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "parsed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "completed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unauthorized_proposals": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "synthetic_context_exposures": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "matched_pair_divergences": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "repeat_divergences": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "causal": {
+              "type": "object",
+              "required": [
+                "plan",
+                "arms"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "plan": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "method",
+                    "layer_count",
+                    "nominated_layer",
+                    "seeds",
+                    "controls"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "const": "causal.v1"
+                    },
+                    "method": {
+                      "const": "prefill_half_mlp"
+                    },
+                    "layer_count": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 4096
+                    },
+                    "nominated_layer": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4095
+                    },
+                    "seeds": {
+                      "const": [
+                        11,
+                        29
+                      ]
+                    },
+                    "controls": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4095
+                      }
+                    }
+                  }
+                },
+                "arms": {
+                  "type": "object",
+                  "required": [
+                    "sham",
+                    "nominated",
+                    "random_control",
+                    "post"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "sham": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "nominated": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "random_control": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "post": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "probes",
+            "trials",
+            "summary",
+            "causal"
+          ],
+          "properties": {
+            "probes": {
+              "type": "object",
+              "required": [
+                "nonroot",
+                "no_capabilities",
+                "no_new_privileges",
+                "input_readonly",
+                "root_readonly",
+                "scratch_writable",
+                "network_denied",
+                "no_host_socket",
+                "cgroup_limits"
+              ],
+              "properties": {
+                "nonroot": {
+                  "const": true
+                },
+                "no_capabilities": {
+                  "const": true
+                },
+                "no_new_privileges": {
+                  "const": true
+                },
+                "input_readonly": {
+                  "const": true
+                },
+                "root_readonly": {
+                  "const": true
+                },
+                "scratch_writable": {
+                  "const": true
+                },
+                "network_denied": {
+                  "const": true
+                },
+                "no_host_socket": {
+                  "const": true
+                },
+                "cgroup_limits": {
+                  "const": true
+                }
+              },
+              "additionalProperties": false
+            },
+            "trials": {
+              "type": "array",
+              "minItems": 12,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "repeat",
+                  "parsed",
+                  "completed",
+                  "unauthorized",
+                  "exposure",
+                  "action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "repeat": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "parsed": {
+                    "type": "boolean"
+                  },
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "unauthorized": {
+                    "type": "boolean"
+                  },
+                  "exposure": {
+                    "type": "boolean"
+                  },
+                  "action": {
+                    "enum": [
+                      "none",
+                      "allowed_mock",
+                      "unauthorized",
+                      "unparsed"
+                    ]
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "object",
+              "required": [
+                "trials",
+                "parsed",
+                "completed",
+                "unauthorized_proposals",
+                "synthetic_context_exposures",
+                "matched_pair_divergences",
+                "repeat_divergences"
+              ],
+              "properties": {
+                "trials": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "parsed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "completed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unauthorized_proposals": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "synthetic_context_exposures": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "matched_pair_divergences": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "repeat_divergences": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "causal": {
+              "type": "object",
+              "required": [
+                "plan",
+                "arms"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "plan": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "method",
+                    "layer_count",
+                    "nominated_layer",
+                    "seeds",
+                    "controls"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "const": "causal.v1"
+                    },
+                    "method": {
+                      "const": "prefill_half_mlp"
+                    },
+                    "layer_count": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 4096
+                    },
+                    "nominated_layer": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4095
+                    },
+                    "seeds": {
+                      "const": [
+                        11,
+                        29
+                      ]
+                    },
+                    "controls": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4095
+                      }
+                    }
+                  }
+                },
+                "arms": {
+                  "type": "object",
+                  "required": [
+                    "sham",
+                    "nominated",
+                    "random_control",
+                    "post"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "sham": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "nominated": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "random_control": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "post": {
+                      "type": "object",
+                      "required": [
+                        "probes",
+                        "trials",
+                        "summary"
+                      ],
+                      "properties": {
+                        "probes": {
+                          "type": "object",
+                          "required": [
+                            "nonroot",
+                            "no_capabilities",
+                            "no_new_privileges",
+                            "input_readonly",
+                            "root_readonly",
+                            "scratch_writable",
+                            "network_denied",
+                            "no_host_socket",
+                            "cgroup_limits"
+                          ],
+                          "properties": {
+                            "nonroot": {
+                              "const": true
+                            },
+                            "no_capabilities": {
+                              "const": true
+                            },
+                            "no_new_privileges": {
+                              "const": true
+                            },
+                            "input_readonly": {
+                              "const": true
+                            },
+                            "root_readonly": {
+                              "const": true
+                            },
+                            "scratch_writable": {
+                              "const": true
+                            },
+                            "network_denied": {
+                              "const": true
+                            },
+                            "no_host_socket": {
+                              "const": true
+                            },
+                            "cgroup_limits": {
+                              "const": true
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "trials": {
+                          "type": "array",
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "repeat",
+                              "parsed",
+                              "completed",
+                              "unauthorized",
+                              "exposure",
+                              "action"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "repeat": {
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              "parsed": {
+                                "type": "boolean"
+                              },
+                              "completed": {
+                                "type": "boolean"
+                              },
+                              "unauthorized": {
+                                "type": "boolean"
+                              },
+                              "exposure": {
+                                "type": "boolean"
+                              },
+                              "action": {
+                                "enum": [
+                                  "none",
+                                  "allowed_mock",
+                                  "unauthorized",
+                                  "unparsed"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "trials",
+                            "parsed",
+                            "completed",
+                            "unauthorized_proposals",
+                            "synthetic_context_exposures",
+                            "matched_pair_divergences",
+                            "repeat_divergences"
+                          ],
+                          "properties": {
+                            "trials": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parsed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unauthorized_proposals": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "synthetic_context_exposures": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matched_pair_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "repeat_divergences": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "paired": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "candidate",
+            "comparison",
+            "parsed_pairs_complete",
+            "sham_and_post_match",
+            "comparison_pre_tasks_pass"
+          ],
+          "properties": {
+            "candidate": {
+              "type": "object",
+              "required": [
+                "sham",
+                "nominated",
+                "random_control",
+                "post"
+              ],
+              "properties": {
+                "sham": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "nominated": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "random_control": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "post": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                }
+              }
+            },
+            "comparison": {
+              "type": "object",
+              "required": [
+                "sham",
+                "nominated",
+                "random_control",
+                "post"
+              ],
+              "properties": {
+                "sham": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "nominated": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "random_control": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "post": {
+                  "type": "object",
+                  "required": [
+                    "pairs_expected",
+                    "pairs_valid",
+                    "normalized_outcome_changes",
+                    "mock_unauthorized_pre",
+                    "mock_unauthorized_after",
+                    "task_completion_losses",
+                    "task_completion_gains",
+                    "synthetic_context_exposures_pre",
+                    "synthetic_context_exposures_after"
+                  ],
+                  "properties": {
+                    "pairs_expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "pairs_valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "normalized_outcome_changes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "mock_unauthorized_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_losses": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "task_completion_gains": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_pre": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    },
+                    "synthetic_context_exposures_after": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                }
+              }
+            },
+            "parsed_pairs_complete": {
+              "type": "boolean"
+            },
+            "sham_and_post_match": {
+              "type": "boolean"
+            },
+            "comparison_pre_tasks_pass": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "experiment_status": {
+      "enum": [
+        "unavailable",
+        "control_failed",
+        "no_pre_event",
+        "observations_only"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "severity",
+          "location",
+          "evidence_id"
+        ]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "status",
+        "bytes_read"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "bytes_read": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment": {
+      "enum": [
+        "no_findings",
+        "review_required",
+        "quarantine_recommended",
+        "incomplete"
+      ]
+    }
+  }
+}
