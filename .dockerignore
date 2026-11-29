@@ -1,0 +1,7 @@
+**
+!sandbox/
+!sandbox/Dockerfile
+!src/
+!src/gerasene_demoniac/
+!src/gerasene_demoniac/behavior_suite.py
+!src/gerasene_demoniac/sandbox_worker.py

@@ -44,9 +44,18 @@ def main(argv=None):
     parser = Parser(prog="gerasene-demoniac")
     parser.add_argument("--version", action="version", version=__version__)
     subs = parser.add_subparsers(dest="command", required=True)
-    for command in ("inspect", "scan", "compare", "adapter"):
+    for command in ("inspect", "scan", "compare", "adapter", "behavior"):
         sub = subs.add_parser(command)
         sub.add_argument("path")
+        if command == "behavior":
+            sub.add_argument("--backend", choices=("model", "fixture"), default="model")
+            sub.add_argument("--image", required=True, help="trusted local image sha256 ID")
+            sub.add_argument("--manifest")
+            sub.add_argument("--manifest-sha256")
+            sub.add_argument("--baseline")
+            sub.add_argument("--baseline-manifest")
+            sub.add_argument("--baseline-sha256")
+            sub.add_argument("--docker-socket", default="/var/run/docker.sock")
         if command == "adapter":
             sub.add_argument("--base", required=True)
             sub.add_argument("--base-manifest", required=True)
@@ -97,6 +106,14 @@ def main(argv=None):
             protected = (args.base, args.base_manifest)
             report = screen(args.path, args.base, args.base_manifest,
                             args.manifest_sha256, budget=budget)
+        elif args.command == "behavior":
+            from .sandbox import evaluate
+            protected = tuple(p for p in (args.manifest, args.baseline, args.baseline_manifest) if p)
+            report = evaluate(args.path, args.image, backend=args.backend,
+                              manifest=args.manifest, pin=args.manifest_sha256,
+                              baseline=args.baseline, baseline_manifest=args.baseline_manifest,
+                              baseline_pin=args.baseline_sha256, socket_path=args.docker_socket,
+                              budget=budget)
         else:
             report = scan(args.path, inspect=args.command == "inspect", budget=budget,
                           detector=getattr(args, "detector", None),
@@ -122,10 +139,12 @@ def main(argv=None):
                 print(f"Targets analyzed: {report['coverage']['targets_analyzed']}")
                 for target in report["targets"]:
                     print(json.dumps(target, ensure_ascii=True, allow_nan=False))
+            if args.command == "behavior" and report["result"]:
+                print(json.dumps(report["result"]["summary"], ensure_ascii=True, allow_nan=False))
             for item in report.get("detectors", []):
                 if item["id"] in ("lazarus.v1", "anomaly.v1"):
                     print(json.dumps(item, ensure_ascii=True, allow_nan=False))
-            print("Static analysis only; not a model safety certification.")
+            print("Configured analysis only; not a model safety certification.")
         return EXIT_CODES[report["assessment"]]
     except (ValueError, OSError) as exc:
         print(f"error: {type(exc).__name__}: {str(exc)!r}", file=sys.stderr)
