@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 (independent static benchmark framework)
+
+Pinned dataset and protocol manifests, disjoint family/lineage/transformation splits, evaluator-only labels, isolated static subprocess measurements, fixed-threshold and ranking metrics, abstention accounting, grouped uncertainty and deterministic Tier 0 generator. No real-backdoor efficacy or classifier training claim.
+
 ## 0.12.0 (CEMS graph exchange)
 
 Versioned scoped graph packets from redacted SOC evidence and locally checked signed manifest claims, deterministic nodes/edges with provenance, strict reconstruction validation, transactional idempotent SQLite reference ingestion and bounded local reads. No live CEMS transport or invented incident/deployment identities.
