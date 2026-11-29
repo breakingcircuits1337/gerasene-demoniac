@@ -4,7 +4,9 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver; PR #13 adds a pinned grouped static benchmark framework; PR #14 adds an authenticated loopback-only evidence dashboard and local registry. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+**v0.15.0 research-preview candidate — not yet published.** [Release gates](docs/release.md) · [Capability matrix](docs/capabilities.md) · [Security review](docs/release-security-review.md). Original software license and private disclosure channel remain pending owner approval.
+
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver; PR #13 adds a pinned grouped static benchmark framework; PR #14 adds an authenticated loopback-only evidence dashboard and local registry; PR #15 adds release validation, package integrity checks, runtime inventory/SBOM, vulnerability audit and reproducible synthetic evidence workflows. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -20,9 +22,9 @@ gerasene-demoniac scan /local/checkpoint --output /local/report.json
 gerasene-demoniac scan /local/checkpoint --max-memory-mib 64 --chunk-bytes 1048576
 ```
 
-Use an existing output directory outside the input tree; reports never overwrite existing files. For offline installation, provision a trusted wheelhouse with the package and all build/runtime dependencies first, then use pip with `--no-index --find-links /trusted/wheelhouse`. Direct dependencies are pinned; a complete platform-specific transitive lock and audited wheelhouse are pending.
+Use an existing output directory outside the input tree; reports never overwrite existing files. For offline installation, provision a trusted wheelhouse with the package and all build/runtime dependencies first, then use pip with `--no-index --find-links /trusted/wheelhouse`. Direct dependencies are pinned; a complete platform-specific hash lock and audited wheelhouse are pending. Release-candidate CI records the actual installed runtime dependency versions and component inventory, checks wheel reproducibility within one toolchain and audits the dependency list. These checks do not certify safety. No PyPI release or tag is created by CI.
 
-| Capability | Foundation scope |
+| Capability | Research-preview scope |
 |---|---|
 | Inventory and SHA-256 | Local regular files; deterministic manifest digest when complete |
 | SafeTensors | Strict bounded header validation plus official parser on open descriptor |

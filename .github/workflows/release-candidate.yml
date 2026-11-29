@@ -1,0 +1,102 @@
+name: release-candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Provision trusted build and development environment
+        run: |
+          python -m pip install -e '.[dev]' setuptools==80.9.0 wheel==0.45.1
+          python -m pip freeze --all > "$RUNNER_TEMP/build-environment.txt"
+      - name: Full static regression suite
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-evidence"
+          ruff check .
+          mypy src
+          pytest -q --cov=gerasene_demoniac --cov-report=term-missing --cov-report=json:"$RUNNER_TEMP/release-evidence/coverage.json" --junitxml="$RUNNER_TEMP/release-evidence/pytest.xml"
+      - name: Reproducible wheel and source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/release-evidence"
+          mkdir -p "$E/dist" "$RUNNER_TEMP/src-a" "$RUNNER_TEMP/src-b" "$RUNNER_TEMP/second" "$RUNNER_TEMP/from-sdist"
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export PYTHONHASHSEED=0 TZ=UTC LC_ALL=C.UTF-8
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/src-a"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/src-b"
+          python -m build --wheel --no-isolation --outdir "$E/dist" "$RUNNER_TEMP/src-a"
+          python -m build --wheel --no-isolation --outdir "$RUNNER_TEMP/second" "$RUNNER_TEMP/src-b"
+          python -m build --sdist --no-isolation --outdir "$E/dist" "$RUNNER_TEMP/src-b"
+          python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir "$RUNNER_TEMP/from-sdist" "$E"/dist/*.tar.gz
+          python scripts/release_verify.py --root "$RUNNER_TEMP/src-a" --wheel "$E"/dist/*.whl --second-wheel "$RUNNER_TEMP"/second/*.whl --sdist "$E"/dist/*.tar.gz --sdist-wheel "$RUNNER_TEMP"/from-sdist/*.whl --version 0.15.0 --output "$E/package-verification.json"
+          cp "$RUNNER_TEMP/build-environment.txt" "$E/"
+          git rev-parse HEAD > "$E/source-commit.txt"
+          printf '%s\n' "$SOURCE_DATE_EPOCH" > "$E/source-date-epoch.txt"
+          (cd "$E/dist" && sha256sum *.whl *.tar.gz) > "$E/SHA256SUMS"
+      - name: Clean runtime and source-derived wheel smoke
+        run: |
+          E="$RUNNER_TEMP/release-evidence"
+          python -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --only-binary=:all: "$E"/dist/*.whl
+          "$RUNNER_TEMP/runtime/bin/python" -m pip check
+          "$RUNNER_TEMP/runtime/bin/python" -I scripts/runtime_inventory.py "$E/runtime"
+          python -m venv "$RUNNER_TEMP/sdist-runtime"
+          "$RUNNER_TEMP/sdist-runtime/bin/python" -m pip install --only-binary=:all: "$RUNNER_TEMP"/from-sdist/*.whl
+          "$RUNNER_TEMP/sdist-runtime/bin/python" -m pip check
+          for v in "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/sdist-runtime"; do
+            "$v/bin/gerasene-demoniac" --version
+            "$v/bin/gerasene-demoniac" --help
+            "$v/bin/gerasene-guardian-demo"
+            "$v/bin/gerasene-artex-export" --help
+            "$v/bin/gerasene-cems" --help
+            "$v/bin/gerasene-benchmark" --help
+            "$v/bin/gerasene-dashboard" --help
+            test -f "$v/share/gerasene-demoniac/schemas/scan-report-v1.json"
+          done
+      - name: Generate measured Tier 0 holdout evidence
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          E="$RUNNER_TEMP/release-evidence"
+          R="$RUNNER_TEMP/runtime/bin"
+          "$R/python" benchmarks/generate_tier0.py "$RUNNER_TEMP/tier0"
+          M="$(sha256sum "$RUNNER_TEMP/tier0/manifest.json" | cut -d' ' -f1)"
+          P="$(sha256sum "$RUNNER_TEMP/tier0/protocol.json" | cut -d' ' -f1)"
+          "$R/gerasene-benchmark" --manifest "$RUNNER_TEMP/tier0/manifest.json" --manifest-sha256 "$M" --protocol "$RUNNER_TEMP/tier0/protocol.json" --protocol-sha256 "$P" --root "$RUNNER_TEMP/tier0/samples" --split test --output "$E/tier0-test-report.json"
+          cp "$RUNNER_TEMP"/tier0/{manifest,protocol,pins}.json "$E/"
+          python -c 'import json,sys; from jsonschema import validate; p=json.load(open(sys.argv[1])); validate(p,json.load(open("schemas/benchmark-report-v1.json"))); assert p["metrics"]["coverage"]==0.75; assert p["metrics"]["confusion"]=={"tp":2,"fp":0,"tn":4,"fn":0,"abstained_positive":0,"abstained_negative":2}' "$E/tier0-test-report.json"
+      - name: Audit actual installed Python dependency versions
+        run: |
+          E="$RUNNER_TEMP/release-evidence"
+          python -m venv "$RUNNER_TEMP/auditor"
+          "$RUNNER_TEMP/auditor/bin/python" -m pip install pip-audit==2.9.0
+          "$RUNNER_TEMP/auditor/bin/pip-audit" --strict --no-deps --disable-pip --format json --output "$E/dependency-audit.json" -r "$E/runtime/runtime-dependencies.txt"
+          python scripts/check_audit.py "$E/runtime/runtime-dependencies.txt" "$E/dependency-audit.json"
+      - name: Retain candidate evidence (including failed audits)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: research-preview-candidate-py${{ matrix.python }}
+          path: ${{ runner.temp }}/release-evidence/
+          if-no-files-found: error
+          retention-days: 14

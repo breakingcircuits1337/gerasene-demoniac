@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 (research-preview candidate; unpublished)
+
+Release-candidate validation, packaged documentation and schemas, same-environment independent wheel build checks, source archive and wheel RECORD verification, installed entry-point smoke checks, runtime Python component SBOM and exact-version dependency audit, synthetic Tier 0 result generation, capability/limitation matrix and governance gates. No claim of external review, signed publication, full dependency locking, real-backdoor efficacy or production readiness.
+
 ## 0.14.0 (local evidence dashboard and registry)
 
 Authenticated read-only loopback dashboard, immutable explicitly imported evidence registry, artifact/event inventory, forensic scalar summaries, Guardian and trust history, benchmark coverage and uncertainty, bounded graph relationship previews. No browser write/upload or execution endpoints; no new web framework or remote service.
