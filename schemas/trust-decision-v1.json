@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trust decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "source",
+    "revision",
+    "generation",
+    "artifact_id",
+    "manifest_sha256",
+    "trust_sha256",
+    "policy_sha256",
+    "scope",
+    "sequence",
+    "issued",
+    "expires",
+    "operation",
+    "report_sha256",
+    "harness_sha256",
+    "guardian_policy_sha256"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,255}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,255}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1,
+      "exclusiveMaximum": 9223372036854776000
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trust_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,255}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "exclusiveMaximum": 9223372036854776000
+    },
+    "issued": {
+      "type": "integer",
+      "minimum": 0,
+      "exclusiveMaximum": 9223372036854776000
+    },
+    "expires": {
+      "type": "integer",
+      "minimum": 0,
+      "exclusiveMaximum": 9223372036854776000
+    },
+    "operation": {
+      "enum": [
+        "approve",
+        "quarantine",
+        "revoke",
+        "release"
+      ]
+    },
+    "report_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "harness_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "guardian_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "approve",
+              "release"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "report_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "report_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

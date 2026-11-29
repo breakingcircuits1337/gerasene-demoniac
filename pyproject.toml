@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gerasene-demoniac"
-version = "0.9.0"
+version = "0.10.0"
 description = "BC's GERASENE DEMONIAC: read-only model artifact forensics"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["safetensors==0.5.3", "numpy==2.2.6"]
+dependencies = ["safetensors==0.5.3", "numpy==2.2.6", "cryptography==50.0.2"]
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.5", "pytest-cov==6.1.1", "ruff==0.11.13", "mypy==1.16.1", "build==1.2.2.post1", "jsonschema==4.23.0"]

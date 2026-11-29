@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -38,6 +38,7 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Activation monitoring | Opt-in prefill MLP aggregate evidence and matched/baseline drift |
 | Causal verification | Operator-approved fixed synthetic intervention, matched and restoration controls |
 | Runtime Guardian | Deterministic deny-by-default typed mock actions, human approval binding and durable replay ledger |
+| Attestation and quarantine | Signed manifests and scoped decisions, persistent rollback checks and logical quarantine |
 | SOC integrations | Future PRs |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
@@ -123,6 +124,12 @@ gerasene-guardian-demo
 ```
 
 The standalone synthetic demonstration uses a temporary private ledger and simulates trusted human approval. It exercises allow, approval required, approval-bound execution, replay denial and unknown-tool denial. No model, real network, shell, filesystem tool or MCP bridge is connected. For the persistent trusted-host API, policy/action schemas and integration requirements, see [Runtime Guardian](docs/guardian.md). The scanner's findings never grant action privileges.
+
+## Signed attestation and quarantine (experimental)
+
+The trusted-host Python API verifies independently pinned Ed25519 trust and policy documents, signed model manifests and signed decision records against the local checkpoint and exact forensic report bytes. It records explicit approval, quarantine, release and revocation transitions and checks current eligibility without loading models or moving files.
+
+See [attestation and quarantine](docs/attestation.md) for schemas, provisioning, and API examples. For a synthetic end-to-end demonstration, run `pytest -q tests/test_attestation.py` in the development environment. Eligibility is a point-in-time policy result, not a model safety certificate or production launch authorization. Runtime Guardian is still mock-only.
 
 ## Exit codes
 
