@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (experimental activation monitoring)
+
+Opt-in bounded prompt-prefill MLP hooks in isolated CPU inference, aggregate-only trial evidence, matched/repeat and compatible baseline drift summaries, layout binding and explicit abstention.
+
 ## 0.6.0 (experimental behavioral sandbox)
 
 Opt-in externally constrained local Docker worker, fixed matched synthetic tasks, mock-action outcome reporting, isolation fixture, optional pinned CPU inference and baseline comparison.

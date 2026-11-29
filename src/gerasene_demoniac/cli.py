@@ -49,6 +49,7 @@ def main(argv=None):
         sub.add_argument("path")
         if command == "behavior":
             sub.add_argument("--backend", choices=("model", "fixture"), default="model")
+            sub.add_argument("--activations", action="store_true", help="bounded prefill MLP summaries")
             sub.add_argument("--image", required=True, help="trusted local image sha256 ID")
             sub.add_argument("--manifest")
             sub.add_argument("--manifest-sha256")
@@ -113,7 +114,7 @@ def main(argv=None):
                               manifest=args.manifest, pin=args.manifest_sha256,
                               baseline=args.baseline, baseline_manifest=args.baseline_manifest,
                               baseline_pin=args.baseline_sha256, socket_path=args.docker_socket,
-                              budget=budget)
+                              budget=budget, activations=args.activations)
         else:
             report = scan(args.path, inspect=args.command == "inspect", budget=budget,
                           detector=getattr(args, "detector", None),
@@ -141,6 +142,8 @@ def main(argv=None):
                     print(json.dumps(target, ensure_ascii=True, allow_nan=False))
             if args.command == "behavior" and report["result"]:
                 print(json.dumps(report["result"]["summary"], ensure_ascii=True, allow_nan=False))
+            if report.get("activation"):
+                print(json.dumps(report["activation"], ensure_ascii=True, allow_nan=False))
             for item in report.get("detectors", []):
                 if item["id"] in ("lazarus.v1", "anomaly.v1"):
                     print(json.dumps(item, ensure_ascii=True, allow_nan=False))
