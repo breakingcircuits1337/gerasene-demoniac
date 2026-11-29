@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 (ARTEX-DEFENSE evidence exchange)
+
+Opt-in redacted versioned report, mock Guardian and signed trust ledger exports, deterministic event IDs, local atomic JSON/JSONL output and generic collector projection for the existing durable ARTEX-DEFENSE forwarder. No implicit egress or response authority.
+
 ## 0.10.0 (offline signed trust lifecycle)
 
 Strict single-signature DSSE/Ed25519 manifests and decisions, independent pinned trust store and policy, local checkpoint and report verification, durable generation/sequence/epoch checks, logical quarantine, explicit release and permanent artifact revocation. No model loading, file moves or production launch.

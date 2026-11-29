@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -39,7 +39,8 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Causal verification | Operator-approved fixed synthetic intervention, matched and restoration controls |
 | Runtime Guardian | Deterministic deny-by-default typed mock actions, human approval binding and durable replay ledger |
 | Attestation and quarantine | Signed manifests and scoped decisions, persistent rollback checks and logical quarantine |
-| SOC integrations | Future PRs |
+| ARTEX-DEFENSE | Redacted versioned local event export and existing generic collector forwarder compatibility |
+| CEMS integration | Future PR |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
 
@@ -130,6 +131,18 @@ The standalone synthetic demonstration uses a temporary private ledger and simul
 The trusted-host Python API verifies independently pinned Ed25519 trust and policy documents, signed model manifests and signed decision records against the local checkpoint and exact forensic report bytes. It records explicit approval, quarantine, release and revocation transitions and checks current eligibility without loading models or moving files.
 
 See [attestation and quarantine](docs/attestation.md) for schemas, provisioning, and API examples. For a synthetic end-to-end demonstration, run `pytest -q tests/test_attestation.py` in the development environment. Eligibility is a point-in-time policy result, not a model safety certificate or production launch authorization. Runtime Guardian is still mock-only.
+
+## ARTEX-DEFENSE evidence exchange (opt-in)
+
+Export a local report into an immutable new JSONL file suitable for the existing ARTEX-DEFENSE generic collector:
+
+```sh
+gerasene-artex-export scan-report.json --source report \
+  --stream-id "$STABLE_EXPORT_STREAM_ID" --observed-at "$REPORT_OBSERVED_UNIX_SECONDS" \
+  --format artex-jsonl --output model-events.jsonl
+```
+
+No automatic network delivery, administrator credential, or tool invocation. The separately operated ARTEX-DEFENSE durable forwarder handles collector authentication, batching, retries and deduplication. Current ARTEX generic events are passive SOC ledger observations, not automatic model-specific alerts, case links or containment. See [ARTEX integration](docs/artex-integration.md) for provisioning, ledger exports, and contract validation.
 
 ## Exit codes
 
