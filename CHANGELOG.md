@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 (offline signed trust lifecycle)
+
+Strict single-signature DSSE/Ed25519 manifests and decisions, independent pinned trust store and policy, local checkpoint and report verification, durable generation/sequence/epoch checks, logical quarantine, explicit release and permanent artifact revocation. No model loading, file moves or production launch.
+
 ## 0.9.0 (mock-only Runtime Guardian)
 
 Independent typed action authorization, exact deny-before-allow policy, trusted session/model binding, short-lived one-use approvals, durable transactional replay ledger, redacted security events and synthetic demo. No real tool execution.

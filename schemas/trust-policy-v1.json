@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trust policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "epoch",
+    "source",
+    "scope",
+    "min_generation",
+    "scanner_version",
+    "configuration_sha256",
+    "detectors",
+    "harness_sha256",
+    "guardian_policy_sha256"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 1,
+      "exclusiveMaximum": 9223372036854776000
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,255}$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,255}$"
+    },
+    "min_generation": {
+      "type": "integer",
+      "minimum": 1,
+      "exclusiveMaximum": 9223372036854776000
+    },
+    "scanner_version": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+){1,3}$"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "detectors": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "required": [
+        "structure.v1"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9]+(\\.[0-9]+){1,3}$"
+      }
+    },
+    "harness_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "guardian_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
