@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver; PR #13 adds a pinned grouped static benchmark framework. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -155,6 +155,25 @@ gerasene-cems ingest graph.json --scope-id "$GRAPH_SCOPE_ID" --ledger /private/g
 ```
 
 The separate lineage command checks signed publisher manifests against an independently pinned trust store, and exports redacted lineage claims. The graph separates structural links, reported observations and publisher claims; it neither attributes attacks nor grants deployment authority. No live CEMS contract has been verified. See [CEMS graph exchange](docs/cems-integration.md).
+
+## Independent benchmark framework (experimental)
+
+Run the reproducible Tier 0 synthetic numerical fixture generator:
+
+```sh
+python benchmarks/generate_tier0.py /private/gd-benchmark
+```
+
+The generator creates sample directories, a separate evaluator manifest, a fixed protocol and their SHA-256 pins. Use the pins to run the evaluator:
+
+```sh
+gerasene-benchmark --manifest /private/gd-benchmark/manifest.json \
+  --manifest-sha256 "$MANIFEST_PIN" --protocol /private/gd-benchmark/protocol.json \
+  --protocol-sha256 "$PROTOCOL_PIN" --root /private/gd-benchmark/samples \
+  --split test --output /private/gd-benchmark/test-report.json
+```
+
+For external data, independently preregister pins, labels, splits and a frozen threshold before test access. Reports include class-specific coverage, abstentions, confusion counts, covered-case AUROC and average precision, threshold operating point, descriptive intervals, grouped bootstrap and per-sample CPU resource measurements. Tier 0 is mathematical/engineering validation, not backdoor detection efficacy. See [benchmark protocol](docs/benchmarks.md).
 
 ## Exit codes
 
