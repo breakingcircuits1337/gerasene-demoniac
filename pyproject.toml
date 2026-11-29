@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gerasene-demoniac"
-version = "0.11.0"
+version = "0.12.0"
 description = "BC's GERASENE DEMONIAC: read-only model artifact forensics"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,6 +17,7 @@ dev = ["pytest==8.3.5", "pytest-cov==6.1.1", "ruff==0.11.13", "mypy==1.16.1", "b
 gerasene-demoniac = "gerasene_demoniac.cli:main"
 gerasene-guardian-demo = "gerasene_demoniac.guardian_demo:main"
 gerasene-artex-export = "gerasene_demoniac.artex:main"
+gerasene-cems = "gerasene_demoniac.cems:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

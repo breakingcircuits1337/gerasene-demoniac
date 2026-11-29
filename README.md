@@ -4,7 +4,7 @@
 
 Breaking Circuits | Inspect. Detect. Isolate. Defend.
 
-A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export. **No calibrated compromise verdict, model safety certification or deployment authorization.**
+A local-first defensive AI model integrity and neural forensics project. The foundation inspects artifact bytes, SafeTensors structure, shard indexes and floating-point statistics. PR #2 adds opt-in Lazarus raw feature extraction; PR #3 adds pinned reference differential comparison; PR #4 adds experimental architecture-cohort anomaly evidence; PR #5 adds conventional LoRA adapter screening; PR #6 adds an opt-in isolated synthetic behavioral harness; PR #7 adds bounded activation monitoring; PR #8 adds controlled causal research; PR #9 adds an independent mock-only Runtime Guardian; PR #10 adds offline signed provenance and non-destructive trust lifecycle checks; PR #11 adds opt-in ARTEX-DEFENSE generic collector evidence export; PR #12 adds a local CEMS graph exchange and reference receiver. **No calibrated compromise verdict, model safety certification or deployment authorization.**
 
 ## Quick start
 
@@ -40,7 +40,7 @@ Use an existing output directory outside the input tree; reports never overwrite
 | Runtime Guardian | Deterministic deny-by-default typed mock actions, human approval binding and durable replay ledger |
 | Attestation and quarantine | Signed manifests and scoped decisions, persistent rollback checks and logical quarantine |
 | ARTEX-DEFENSE | Redacted versioned local event export and existing generic collector forwarder compatibility |
-| CEMS integration | Future PR |
+| CEMS graph adapter | Versioned redacted graph exchange, signed publisher claims, transactional local reference receiver |
 
 Unknown ancillary files are hashed only. Non-floating tensors have no numeric statistics, which results in incomplete scan coverage. Multiple SafeTensors files without a complete index require review and are incomplete; multiple unrelated models should be scanned separately. Inspect validates metadata without statistics. Empty tensors have null statistics where undefined. A numeric overflow is incomplete. All findings are observations, not attacker attribution.
 
@@ -143,6 +143,18 @@ gerasene-artex-export scan-report.json --source report \
 ```
 
 No automatic network delivery, administrator credential, or tool invocation. The separately operated ARTEX-DEFENSE durable forwarder handles collector authentication, batching, retries and deduplication. Current ARTEX generic events are passive SOC ledger observations, not automatic model-specific alerts, case links or containment. See [ARTEX integration](docs/artex-integration.md) for provisioning, ledger exports, and contract validation.
+
+## CEMS graph exchange (opt-in)
+
+Convert a PR #11 evidence JSON file into a deterministic, scoped graph packet and ingest into the local reference receiver:
+
+```sh
+gerasene-cems export evidence.json --scope-id "$GRAPH_SCOPE_ID" --output graph.json
+gerasene-cems init /private/graph.sqlite
+gerasene-cems ingest graph.json --scope-id "$GRAPH_SCOPE_ID" --ledger /private/graph.sqlite
+```
+
+The separate lineage command checks signed publisher manifests against an independently pinned trust store, and exports redacted lineage claims. The graph separates structural links, reported observations and publisher claims; it neither attributes attacks nor grants deployment authority. No live CEMS contract has been verified. See [CEMS graph exchange](docs/cems-integration.md).
 
 ## Exit codes
 

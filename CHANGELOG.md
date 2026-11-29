@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (CEMS graph exchange)
+
+Versioned scoped graph packets from redacted SOC evidence and locally checked signed manifest claims, deterministic nodes/edges with provenance, strict reconstruction validation, transactional idempotent SQLite reference ingestion and bounded local reads. No live CEMS transport or invented incident/deployment identities.
+
 ## 0.11.0 (ARTEX-DEFENSE evidence exchange)
 
 Opt-in redacted versioned report, mock Guardian and signed trust ledger exports, deterministic event IDs, local atomic JSON/JSONL output and generic collector projection for the existing durable ARTEX-DEFENSE forwarder. No implicit egress or response authority.
